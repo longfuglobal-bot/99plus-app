@@ -129,13 +129,19 @@
 <section class="login hidden" id="loginView">
   <div class="panel">
     <h2>כניסה לאפליקציה</h2>
-    <p>הכניסה מיועדת לחשבון הצוות בלבד. נשלח למייל קישור כניסה.</p>
-    <label class="f">אימייל
-      <input id="emailInput" class="ltr" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="name@example.com">
-    </label>
-    <div class="row" style="margin-top:12px">
-      <button class="btn" id="sendCodeBtn">שליחת קוד כניסה</button>
-    </div>
+    <p>הכניסה מיועדת לחשבון הצוות בלבד.</p>
+    <form id="pwForm" autocomplete="on" onsubmit="return false">
+      <label class="f">אימייל
+        <input id="emailInput" name="email" class="ltr" type="email" inputmode="email" autocomplete="username" spellcheck="false" placeholder="name@example.com">
+      </label>
+      <label class="f" style="margin-top:10px">סיסמה
+        <input id="passwordInput" name="password" class="ltr" type="password" autocomplete="current-password">
+      </label>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="pwLoginBtn" type="submit">כניסה</button>
+        <button class="btn secondary" id="sendCodeBtn" type="button">שליחת קישור למייל במקום</button>
+      </div>
+    </form>
     <div id="codeStep" class="hidden" style="margin-top:14px">
       <p class="note" style="margin-top:0">פתח את המייל ולחץ על הקישור, באותו מכשיר ובאותו דפדפן. אם קיבלת במייל קוד, אפשר להזין אותו כאן:</p>
       <label class="f">קוד מהמייל (לא חובה)
@@ -501,6 +507,18 @@ function renderTeam() {
   lp.append(el("p", {class: "note"}, "רק חשבונות שברשימה הזו יכולים לקרוא ולערוך את הנתונים. לכל היותר שני חשבונות."));
   root.append(lp);
 
+  const pw1 = el("input", {type: "password", class: "ltr", autocomplete: "new-password", placeholder: "סיסמה חדשה (לפחות 8 תווים)"});
+  const pwBtn = el("button", {class: "btn secondary"}, "שינוי סיסמה");
+  pwBtn.onclick = async () => {
+    if (pw1.value.length < 8) { toast("הסיסמה צריכה לכלול לפחות 8 תווים", true); return; }
+    pwBtn.disabled = true;
+    try { const {error} = await S.db.auth.updateUser({password: pw1.value}); if (error) throw error; pw1.value = ""; toast("הסיסמה עודכנה"); }
+    catch (e) { handleErr(e); } finally { pwBtn.disabled = false; }
+  };
+  root.append(el("div", {class: "panel"}, el("h2", {}, "סיסמת הכניסה"),
+    el("div", {class: "row"}, pw1, pwBtn),
+    el("p", {class: "note"}, "הסיסמה משותפת לכל מי שנכנס עם החשבון הזה. אחרי שינוי, צריך להשתמש בסיסמה החדשה בכל המכשירים.")));
+
   root.append(el("div", {class: "panel"},
     el("h2", {}, "גיבוי"),
     el("p", {class: "note"}, "הורדת עותק של כל המשימות כקובץ JSON. מומלץ לשמור אותו בתיקייה פרטית."),
@@ -618,6 +636,20 @@ $("#sendCodeBtn").onclick = async () => {
   } catch (e) { handleErr(e); }
   finally { $("#sendCodeBtn").disabled = false; }
 };
+$("#pwLoginBtn").onclick = async () => {
+  const email = $("#emailInput").value.trim().toLowerCase();
+  const password = $("#passwordInput").value;
+  if (!email || !password) { toast("הזן אימייל וסיסמה", true); return; }
+  $("#pwLoginBtn").disabled = true;
+  try {
+    const {error} = await S.db.auth.signInWithPassword({email, password});
+    if (error) throw error;
+    $("#passwordInput").value = "";
+  } catch (e) {
+    toast(/invalid login|invalid_credentials/i.test(e.message || "") ? "האימייל או הסיסמה שגויים." :
+          /not confirmed/i.test(e.message || "") ? "החשבון עדיין לא אומת. צריך לאשר אותו פעם אחת." : (e.message || "הכניסה נכשלה"), true);
+  } finally { $("#pwLoginBtn").disabled = false; }
+};
 $("#verifyBtn").onclick = async () => {
   const email = $("#emailInput").value.trim().toLowerCase();
   const token = $("#codeInput").value.trim();
@@ -628,7 +660,6 @@ $("#verifyBtn").onclick = async () => {
   finally { $("#verifyBtn").disabled = false; }
 };
 $("#codeInput").addEventListener("keydown", e => { if (e.key === "Enter") $("#verifyBtn").click(); });
-$("#emailInput").addEventListener("keydown", e => { if (e.key === "Enter") $("#sendCodeBtn").click(); });
 $("#logoutBtn").onclick = () => { if (confirm("להתנתק מהמכשיר הזה?")) logout(); };
 $("#refreshBtn").onclick = () => refresh(true).then(() => toast("עודכן"));
 $("#addBtn").onclick = () => { if (!S.actor) toast("כדאי לבחור קודם \"מי אני\", כדי שיירשם מי יצר ועדכן"); openItem(null); };
