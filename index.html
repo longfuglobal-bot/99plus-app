@@ -318,7 +318,8 @@ async function deleteItem(it) {
 function handleErr(e) {
   console.error(e);
   let m = (e && (e.message || e.error_description)) || "שגיאה לא ידועה";
-  if (/JWT|session|refresh token/i.test(m)) { m = "פג תוקף ההתחברות. התחבר מחדש."; logout(true); }
+  if (/rate limit/i.test(m)) m = "נשלחו יותר מדי מיילי כניסה בשעה האחרונה. נסה שוב מאוחר יותר.";
+  else if (/JWT|session|refresh token/i.test(m)) { m = "פג תוקף ההתחברות. התחבר מחדש."; logout(true); }
   else if (/row-level security|permission denied|insufficient/i.test(m) || (e && e.code === "42501")) m = "אין לחשבון הזה הרשאה לבצע את הפעולה.";
   else if (/Failed to fetch|NetworkError/i.test(m)) m = "אין חיבור לרשת או שהשרת לא זמין כרגע.";
   toast(m, true);
@@ -638,6 +639,11 @@ document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => { S.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.session) refresh(true); });
 
 (function start() {
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get("error")) {
+    setTimeout(() => toast(hp.get("error_code") === "otp_expired" ? "קישור הכניסה כבר נוצל או שפג תוקפו. שלח קישור חדש." : "הכניסה נכשלה. שלח קישור חדש.", true), 300);
+    history.replaceState(null, "", location.pathname + location.search);
+  }
   if (!CFG.supabaseUrl || !CFG.supabaseAnonKey || !window.supabase) {
     showOnly("#loginView");
     $("#notMemberNote").textContent = "האפליקציה עדיין לא מחוברת למסד הנתונים (חסר config.js).";
