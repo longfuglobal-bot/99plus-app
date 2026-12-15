@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>99Plus — ניהול עבודה</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --accent:#2563eb; --accent-ink:#fff; --danger:#dc2626; --ok:#16a34a;
+    --radius:12px; --shadow:0 1px 2px rgba(15,23,42,.06),0 2px 8px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Rubik,Arial,sans-serif;font-size:16px;line-height:1.45}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:var(--accent)}
+  .hidden{display:none!important}
+
+  header{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;
+    padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+  header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .icon-btn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:7px 10px;cursor:pointer}
+
+  nav.tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--bg);position:sticky;top:52px;z-index:15}
+  nav.tabs button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 6px;cursor:pointer;font-weight:600}
+  nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+  .toolbar{display:flex;gap:8px;padding:10px 12px;align-items:center}
+  .toolbar input[type=search]{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card)}
+  .btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink);white-space:nowrap}
+  .btn.secondary{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn.danger{background:var(--danger)}
+  .btn:disabled{opacity:.55;cursor:default}
+
+  .rule{margin:0 12px 6px;font-size:13.5px;color:var(--muted);background:#eef2ff;border:1px solid #dbe3ff;border-radius:10px;padding:8px 10px}
+
+  main{padding:0 0 calc(env(safe-area-inset-bottom) + 24px)}
+
+  /* Board */
+  .board{display:flex;gap:10px;overflow-x:auto;padding:6px 12px 16px;scroll-snap-type:x mandatory}
+  .col{flex:0 0 82%;max-width:320px;scroll-snap-align:start;background:#eef1f5;border-radius:var(--radius);padding:8px;display:flex;flex-direction:column;min-height:120px}
+  @media(min-width:900px){.col{flex:1 1 0;max-width:none}}
+  .col h2{font-size:15px;margin:2px 4px 8px;display:flex;align-items:center;gap:6px}
+  .col h2 .count{color:var(--muted);font-weight:500;font-size:13px}
+  .col.drop{outline:2px dashed var(--accent);outline-offset:-2px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
+  .card{background:var(--card);border-radius:10px;box-shadow:var(--shadow);padding:10px;margin-bottom:8px;cursor:pointer;border:1px solid transparent}
+  .card:hover{border-color:var(--line)}
+  .card .t{font-weight:600;margin-bottom:6px;word-break:break-word}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--muted)}
+  .chip{background:#f1f5f9;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .chip.late{background:#fee2e2;color:#991b1b}
+  .card .move{display:flex;gap:6px;margin-top:8px}
+  .card .move select{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:5px;background:#fff;font-size:13.5px}
+  .card .move button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer;font-size:13.5px}
+  .empty{color:var(--muted);font-size:13.5px;text-align:center;padding:14px 4px}
+  .col .add{background:transparent;border:1px dashed #cbd5e1;border-radius:10px;padding:8px;cursor:pointer;color:var(--muted);margin-top:auto}
+
+  /* Table */
+  .table-wrap{overflow-x:auto;padding:6px 12px 16px}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+  th{background:#f8fafc;font-weight:700;color:#334155;cursor:pointer;user-select:none;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#f8fafc}
+  td.num{direction:ltr;text-align:left;white-space:nowrap}
+  td a{word-break:break-all}
+
+  /* Cards list for table on small screens */
+  @media(max-width:640px){
+    .table-wrap table{display:none}
+    .table-wrap .mlist{display:block}
+  }
+  @media(min-width:641px){.table-wrap .mlist{display:none}}
+  .mrow{background:var(--card);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px;margin-bottom:8px;cursor:pointer}
+  .mrow .t{font-weight:600;margin-bottom:6px}
+
+  /* Team */
+  .panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin:6px 12px 14px;padding:14px}
+  .panel h2{font-size:16px;margin:0 0 10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row > input,.row > select{flex:1;min-width:140px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+  .people{list-style:none;padding:0;margin:10px 0 0}
+  .people li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .people img{width:32px;height:32px;border-radius:50%}
+  .people .who{flex:1;min-width:0}
+  .people .who small{display:block;color:var(--muted)}
+  .note{font-size:13.5px;color:var(--muted);margin-top:8px}
+
+  /* Dialog */
+  dialog{border:0;border-radius:16px;padding:0;width:min(560px,96vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(15,23,42,.45)}
+  .dlg-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+  .dlg-head h2{margin:0;font-size:17px}
+  .dlg-body{padding:14px 16px;display:grid;gap:12px}
+  .dlg-foot{display:flex;gap:8px;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff}
+  label.f{display:grid;gap:5px;font-size:14px;font-weight:600}
+  label.f input,label.f select,label.f textarea{font-weight:400;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;width:100%}
+  label.f textarea{min-height:80px;resize:vertical}
+  .ltr{direction:ltr;text-align:left}
+  .hint{font-weight:400;color:var(--muted);font-size:12.5px}
+  .assignees{display:flex;flex-wrap:wrap;gap:6px}
+  .assignees label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 6px;font-size:14px;cursor:pointer;font-weight:400}
+  .assignees img{width:22px;height:22px;border-radius:50%}
+
+  /* Login */
+  .login{max-width:520px;margin:28px auto;padding:0 14px}
+  .login .panel{margin:0;padding:18px}
+  .login ol{padding-inline-start:20px;margin:8px 0 14px}
+  .login li{margin-bottom:6px}
+
+  .toast{position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;background:var(--ink);color:#fff;border-radius:12px;padding:11px 14px;box-shadow:var(--shadow);font-size:14.5px;max-width:560px;margin:auto}
+  .toast.err{background:var(--danger)}
+  .loading{padding:40px 12px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="appTitle">99Plus — ניהול עבודה</h1>
+  <button class="icon-btn hidden" id="refreshBtn" title="רענון">רענון</button>
+  <button class="icon-btn hidden" id="logoutBtn" title="התנתקות">התנתקות</button>
+</header>
+
+<!-- Login -->
+<section class="login hidden" id="loginView">
+  <div class="panel">
+    <h2>כניסה לאפליקציה</h2>
+    <p>האפליקציה עובדת ישירות מול הלוח ב־GitHub. כדי להתחבר צריך טוקן GitHub אישי, פעם אחת בכל מכשיר:</p>
+    <ol>
+      <li>התחבר ל־GitHub בחשבון שיש לו גישה ללוח.</li>
+      <li>פתח את <a id="tokenLink" target="_blank" rel="noopener">דף יצירת הטוקן</a>. ההרשאה <b>project</b> כבר מסומנת שם.</li>
+      <li>בחר תוקף, לחץ <b>Generate token</b>, העתק את הטוקן והדבק אותו כאן.</li>
+    </ol>
+    <label class="f">טוקן GitHub
+      <input id="tokenInput" class="ltr" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_...">
+    </label>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="loginBtn">כניסה</button>
+    </div>
+    <p class="note">הטוקן נשמר רק בדפדפן הזה ונשלח רק ל־GitHub. אפשר למחוק אותו בכל רגע עם "התנתקות".</p>
+  </div>
+</section>
+
+<!-- App -->
+<section id="appView" class="hidden">
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="board" aria-selected="true">לוח</button>
+    <button role="tab" data-tab="table" aria-selected="false">טבלה</button>
+    <button role="tab" data-tab="team" aria-selected="false">שותפים</button>
+  </nav>
+
+  <div class="toolbar" id="itemsToolbar">
+    <input type="search" id="search" placeholder="חיפוש לפי כותרת או קישור…">
+    <button class="btn" id="addBtn">+ משימה</button>
+  </div>
+  <p class="rule" id="ruleBox"></p>
+
+  <main>
+    <div id="boardView" class="board"></div>
+    <div id="tableView" class="table-wrap hidden"></div>
+    <div id="teamView" class="hidden"></div>
+  </main>
+</section>
+
+<div class="loading hidden" id="loadingView">טוען…</div>
+
+<!-- Item dialog -->
+<dialog id="itemDlg">
+  <form method="dialog" id="itemForm">
+    <div class="dlg-head">
+      <h2 id="dlgTitle">משימה חדשה</h2>
+      <button type="button" class="btn secondary" id="dlgClose">סגירה</button>
+    </div>
+    <div class="dlg-body">
+      <label class="f">כותרת *
+        <input id="fTitle" required maxlength="256">
+      </label>
+      <label class="f">סטטוס
+        <select id="fStatus"></select>
+      </label>
+      <div class="f" style="display:grid;gap:5px;font-size:14px;font-weight:600">אחראי
+        <div class="assignees" id="fAssignees"></div>
+        <span class="hint" id="assigneeHint"></span>
+      </div>
+      <label class="f">תאריך יעד
+        <input id="fDue" type="date">
+      </label>
+      <label class="f">קישור למוצר אצל הספק <span class="hint">לא חובה</span>
+        <input id="fLink" class="ltr" type="url" inputmode="url" placeholder="https://">
+      </label>
+      <label class="f">מחיר ספק ביואן <span class="hint">לא חובה</span>
+        <input id="fPrice" class="ltr" type="number" inputmode="decimal" step="0.01" min="0">
+      </label>
+      <label class="f">הערות
+        <textarea id="fBody"></textarea>
+      </label>
+      <a id="fGhLink" target="_blank" rel="noopener" class="hidden">פתיחה ב־GitHub</a>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn danger hidden" id="dlgDelete">מחיקה</button>
+      <span style="flex:1"></span>
+      <button type="submit" class="btn" id="dlgSave">שמירה</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ================== הגדרות ================== */
+const CONFIG = {
+  owner: "longfuglobal-bot",   // החשבון שבו נמצא הלוח
+  projectNumber: 1,            // מספר הפרויקט ב־GitHub
+  fields: {                    // שמות השדות בלוח
+    status: "Status",
+    due: "תאריך יעד",
+    link: "קישור לספק",
+    price: "מחיר ספק (יואן)"
+  },
+  rule: 'כלל עבודה: מי שבודק מוצר מעביר אותו ל"ממתין לאישור", והשותף שאישר מעביר אותו ל"מוכן להעלאה".'
+};
+const TOKEN_KEY = "99plus.token";
+const API = "https://api.github.com/graphql";
+
+/* ================== מצב ================== */
+const S = {
+  token: null, viewer: null, project: null,
+  fields: {}, statusOptions: [], items: [],
+  people: new Map(),      // login -> {id, login, avatarUrl, name}
+  collaborators: null,    // null = לא נטען / לא נתמך
+  tab: "board", search: "", sort: {key: null, dir: 1}, editing: null
+};
+
+/* ================== עזרי DOM ================== */
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "html") n.innerHTML = v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+};
+let toastTimer;
+function toast(msg, isErr = false) {
+  const t = $("#toast");
+  t.textContent = msg; t.classList.toggle("err", isErr); t.classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), isErr ? 6000 : 2800);
+}
+const COLORS = {GRAY:"#94a3b8",BLUE:"#3b82f6",GREEN:"#22c55e",YELLOW:"#eab308",ORANGE:"#f97316",RED:"#ef4444",PINK:"#ec4899",PURPLE:"#a855f7"};
+const fmtDate = d => { if (!d) return ""; const [y,m,dd] = d.split("-"); return `${dd}/${m}/${y}`; };
+const todayISO = () => new Date().toISOString().slice(0,10);
+const fmtPrice = n => n == null ? "" : "¥" + Number(n).toLocaleString("he-IL", {maximumFractionDigits: 2});
+
+/* ================== GraphQL ================== */
+async function gql(query, variables = {}) {
+  let res;
+  try {
+    res = await fetch(API, {
+      method: "POST",
+      headers: {"Authorization": "bearer " + S.token, "Content-Type": "application/json"},
+      body: JSON.stringify({query, variables})
+    });
+  } catch (e) { throw new Error("אין חיבור לרשת או ש־GitHub לא זמין כרגע."); }
+  if (res.status === 401) { const e = new Error("הטוקן לא תקף או שפג תוקפו. התחבר מחדש."); e.auth = true; throw e; }
+  const data = await res.json().catch(() => ({}));
+  if (data.errors && data.errors.length) {
+    const m = data.errors.map(e => e.message).join("; ");
+    const e = new Error(m); e.gql = data.errors; e.partial = data.data; throw e;
+  }
+  return data.data;
+}
+
+const FIELD_FRAG = `
+  fields(first:50){ nodes{ __typename
+    ... on ProjectV2FieldCommon{ id name dataType }
+    ... on ProjectV2SingleSelectField{ id name dataType options{ id name color } } } }`;
+const ITEM_FRAG = `
+  id type isArchived
+  content{ __typename
+    ... on DraftIssue{ id title body assignees(first:10){ nodes{ id login avatarUrl } } }
+    ... on Issue{ id title body url number assignees(first:10){ nodes{ id login avatarUrl } } }
+    ... on PullRequest{ id title body url number assignees(first:10){ nodes{ id login avatarUrl } } } }
+  fieldValues(first:30){ nodes{ __typename
+    ... on ProjectV2ItemFieldTextValue{ text field{ ... on ProjectV2FieldCommon{ id } } }
+    ... on ProjectV2ItemFieldNumberValue{ number field{ ... on ProjectV2FieldCommon{ id } } }
+    ... on ProjectV2ItemFieldDateValue{ date field{ ... on ProjectV2FieldCommon{ id } } }
+    ... on ProjectV2ItemFieldSingleSelectValue{ optionId field{ ... on ProjectV2FieldCommon{ id } } } } }`;
+
+async function loadAll() {
+  const q = `query($login:String!,$number:Int!,$after:String){
+    viewer{ id login name avatarUrl }
+    user(login:$login){ id login name avatarUrl projectV2(number:$number){ id title url shortDescription ${FIELD_FRAG}
+      items(first:100, after:$after){ pageInfo{ hasNextPage endCursor } nodes{ ${ITEM_FRAG} } } } } }`;
+  let after = null, items = [], first = null;
+  do {
+    const d = await gql(q, {login: CONFIG.owner, number: CONFIG.projectNumber, after});
+    if (!d.user || !d.user.projectV2) throw new Error("הלוח לא נמצא, או שלחשבון הזה אין אליו גישה.");
+    if (!first) first = d;
+    const p = d.user.projectV2;
+    items = items.concat(p.items.nodes);
+    after = p.items.pageInfo.hasNextPage ? p.items.pageInfo.endCursor : null;
+  } while (after);
+
+  S.viewer = first.viewer;
+  const owner = first.user, p = first.user.projectV2;
+  S.project = {id: p.id, title: p.title, url: p.url, description: p.shortDescription};
+  rememberPerson(S.viewer); rememberPerson(owner);
+
+  // שדות
+  S.fields = {};
+  const byName = {};
+  for (const f of p.fields.nodes) if (f && f.id) byName[f.name] = f;
+  for (const [key, name] of Object.entries(CONFIG.fields)) S.fields[key] = byName[name] || null;
+  S.statusOptions = (S.fields.status && S.fields.status.options) || [];
+
+  // פריטים
+  S.items = items.filter(n => n && !n.isArchived && n.content).map(normalizeItem);
+  S.items.forEach(it => it.assignees.forEach(rememberPerson));
+}
+
+function normalizeItem(n) {
+  const c = n.content, vals = {};
+  for (const v of n.fieldValues.nodes) {
+    if (!v || !v.field) continue;
+    const fid = v.field.id;
+    if ("text" in v) vals[fid] = v.text;
+    else if ("number" in v) vals[fid] = v.number;
+    else if ("date" in v) vals[fid] = v.date;
+    else if ("optionId" in v) vals[fid] = v.optionId;
+  }
+  const F = S.fields;
+  return {
+    id: n.id, type: n.type, contentType: c.__typename, contentId: c.id,
+    title: c.title || "", body: c.body || "", url: c.url || null,
+    assignees: (c.assignees && c.assignees.nodes) || [],
+    status: F.status ? vals[F.status.id] || null : null,
+    due: F.due ? vals[F.due.id] || null : null,
+    link: F.link ? vals[F.link.id] || null : null,
+    price: F.price && vals[F.price.id] != null ? vals[F.price.id] : null
+  };
+}
+function rememberPerson(p) { if (p && p.login) S.people.set(p.login.toLowerCase(), p); }
+
+async function loadCollaborators() {
+  const q = `query($login:String!,$number:Int!){ user(login:$login){ projectV2(number:$number){
+    collaborators(first:100){ edges{ role node{ __typename ... on User{ id login name avatarUrl } } } } } } }`;
+  try {
+    const d = await gql(q, {login: CONFIG.owner, number: CONFIG.projectNumber});
+    S.collaborators = d.user.projectV2.collaborators.edges
+      .filter(e => e.node && e.node.login)
+      .map(e => ({...e.node, role: e.role}));
+    S.collaborators.forEach(rememberPerson);
+  } catch (e) {
+    S.collaborators = null; // לא נתמך או אין הרשאה לרשימה
+    S.collabError = e.message;
+  }
+}
+
+/* ================== פעולות ================== */
+async function setField(itemId, key, value) {
+  const f = S.fields[key];
+  if (!f) throw new Error(`השדה "${CONFIG.fields[key]}" לא קיים בלוח.`);
+  if (value === null || value === "" || value === undefined) {
+    await gql(`mutation($p:ID!,$i:ID!,$f:ID!){ clearProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f}){ clientMutationId } }`,
+      {p: S.project.id, i: itemId, f: f.id});
+    return;
+  }
+  let v;
+  if (key === "status") v = {singleSelectOptionId: value};
+  else if (key === "due") v = {date: value};
+  else if (key === "price") v = {number: Number(value)};
+  else v = {text: String(value)};
+  await gql(`mutation($p:ID!,$i:ID!,$f:ID!,$v:ProjectV2FieldValue!){ updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:$v}){ projectV2Item{ id } } }`,
+    {p: S.project.id, i: itemId, f: f.id, v});
+}
+
+async function moveStatus(item, optionId) {
+  const prev = item.status;
+  item.status = optionId; render();
+  try { await setField(item.id, "status", optionId); toast("הסטטוס עודכן"); }
+  catch (e) { item.status = prev; render(); handleErr(e); }
+}
+
+async function saveItem(data) {
+  const it = S.editing;
+  if (!it) {
+    const d = await gql(`mutation($p:ID!,$t:String!,$b:String,$a:[ID!]){ addProjectV2DraftIssue(input:{projectId:$p,title:$t,body:$b,assigneeIds:$a}){ projectItem{ id } } }`,
+      {p: S.project.id, t: data.title, b: data.body || null, a: data.assigneeIds});
+    const id = d.addProjectV2DraftIssue.projectItem.id;
+    for (const k of ["status","due","link","price"]) if (data[k] !== "" && data[k] != null && S.fields[k]) await setField(id, k, data[k]);
+    return;
+  }
+  if (it.contentType === "DraftIssue") {
+    const sameAssignees = JSON.stringify(it.assignees.map(a => a.id).sort()) === JSON.stringify([...data.assigneeIds].sort());
+    if (data.title !== it.title || (data.body || "") !== (it.body || "") || !sameAssignees) {
+      await gql(`mutation($d:ID!,$t:String,$b:String,$a:[ID!]){ updateProjectV2DraftIssue(input:{draftIssueId:$d,title:$t,body:$b,assigneeIds:$a}){ draftIssue{ id } } }`,
+        {d: it.contentId, t: data.title, b: data.body || "", a: data.assigneeIds});
+    }
+  }
+  const cur = {status: it.status || "", due: it.due || "", link: it.link || "", price: it.price == null ? "" : String(it.price)};
+  for (const k of ["status","due","link","price"]) {
+    const nv = data[k] == null ? "" : String(data[k]);
+    if (nv !== cur[k] && S.fields[k]) await setField(it.id, k, nv);
+  }
+}
+
+async function deleteItem(it) {
+  await gql(`mutation($p:ID!,$i:ID!){ deleteProjectV2Item(input:{projectId:$p,itemId:$i}){ deletedItemId } }`, {p: S.project.id, i: it.id});
+}
+
+async function findUser(login) {
+  const d = await gql(`query($l:String!){ user(login:$l){ id login name avatarUrl } }`, {l: login});
+  if (!d.user) throw new Error(`לא נמצא משתמש GitHub בשם "${login}".`);
+  rememberPerson(d.user);
+  return d.user;
+}
+
+async function setCollaborator(userId, role) {
+  await gql(`mutation($p:ID!,$c:[ProjectV2Collaborator!]!){ updateProjectV2Collaborators(input:{projectId:$p,collaborators:$c}){ clientMutationId } }`,
+    {p: S.project.id, c: [{userId, role}]});
+}
+
+function handleErr(e) {
+  console.error(e);
+  if (e && e.auth) { logout(); toast(e.message, true); return; }
+  let m = (e && e.message) || "שגיאה לא ידועה";
+  if (/INSUFFICIENT_SCOPES|required scopes|scope/i.test(m)) m = "לטוקן חסרה ההרשאה project. צור טוקן חדש עם ההרשאה הזו.";
+  else if (/Resource not accessible|FORBIDDEN|not have permission/i.test(m)) m = "אין לחשבון הזה הרשאה לבצע את הפעולה.";
+  toast(m, true);
+}
+
+/* ================== תצוגה ================== */
+function statusById(id) { return S.statusOptions.find(o => o.id === id) || null; }
+function filtered() {
+  const q = S.search.trim().toLowerCase();
+  if (!q) return S.items;
+  return S.items.filter(it => (it.title + " " + (it.link || "") + " " + (it.body || "")).toLowerCase().includes(q));
+}
+function metaChips(it) {
+  const chips = [];
+  if (it.due) chips.push(el("span", {class: "chip" + (it.due < todayISO() && !isDone(it) ? " late" : "")}, "יעד " + fmtDate(it.due)));
+  if (it.price != null) chips.push(el("span", {class: "chip", dir: "ltr"}, fmtPrice(it.price)));
+  if (it.assignees.length) chips.push(el("span", {class: "chip"}, it.assignees.map(a => a.login).join(", ")));
+  if (it.link) chips.push(el("span", {class: "chip"}, "קישור לספק"));
+  return chips;
+}
+function isDone(it) { const o = statusById(it.status); return o && S.statusOptions.indexOf(o) === S.statusOptions.length - 1; }
+
+function render() {
+  $("#appTitle").textContent = S.project ? S.project.title : "99Plus — ניהול עבודה";
+  $("#ruleBox").textContent = CONFIG.rule;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === S.tab)));
+  $("#boardView").classList.toggle("hidden", S.tab !== "board");
+  $("#tableView").classList.toggle("hidden", S.tab !== "table");
+  $("#teamView").classList.toggle("hidden", S.tab !== "team");
+  $("#itemsToolbar").classList.toggle("hidden", S.tab === "team");
+  $("#ruleBox").classList.toggle("hidden", S.tab === "team");
+  if (S.tab === "board") renderBoard();
+  else if (S.tab === "table") renderTable();
+  else renderTeam();
+}
+
+function renderBoard() {
+  const root = $("#boardView"); root.replaceChildren();
+  const items = filtered();
+  const cols = [...S.statusOptions, {id: null, name: "ללא סטטוס", color: "GRAY"}];
+  for (const opt of cols) {
+    const list = items.filter(it => (it.status || null) === opt.id);
+    if (opt.id === null && !list.length) continue;
+    const col = el("section", {class: "col", "data-status": opt.id || ""},
+      el("h2", {}, el("span", {class: "dot", style: `background:${COLORS[opt.color] || COLORS.GRAY}`}), opt.name, el("span", {class: "count"}, `(${list.length})`)));
+    col.addEventListener("dragover", e => { e.preventDefault(); col.classList.add("drop"); });
+    col.addEventListener("dragleave", () => col.classList.remove("drop"));
+    col.addEventListener("drop", e => {
+      e.preventDefault(); col.classList.remove("drop");
+      const it = S.items.find(x => x.id === e.dataTransfer.getData("text/plain"));
+      if (it && opt.id && it.status !== opt.id) moveStatus(it, opt.id);
+    });
+    if (!list.length) col.append(el("div", {class: "empty"}, "אין משימות"));
+    for (const it of list) col.append(cardEl(it));
+    if (opt.id) col.append(el("button", {class: "add", onclick: () => openItem(null, opt.id)}, "+ הוספה כאן"));
+    root.append(col);
+  }
+}
+
+function cardEl(it) {
+  const idx = S.statusOptions.findIndex(o => o.id === it.status);
+  const next = S.statusOptions[idx + 1];
+  const sel = el("select", {"aria-label": "העברה לסטטוס", onclick: e => e.stopPropagation(),
+    onchange: e => { e.stopPropagation(); if (e.target.value) moveStatus(it, e.target.value); }},
+    it.status ? null : el("option", {value: ""}, "בחר סטטוס"),
+    S.statusOptions.map(o => el("option", {value: o.id, selected: o.id === it.status}, o.name)));
+  const card = el("article", {class: "card", draggable: "true", onclick: () => openItem(it)},
+    el("div", {class: "t"}, it.title),
+    el("div", {class: "meta"}, metaChips(it)),
+    el("div", {class: "move"}, sel,
+      next ? el("button", {title: "העברה לשלב הבא", onclick: e => { e.stopPropagation(); moveStatus(it, next.id); }}, "← " + next.name) : null));
+  card.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", it.id));
+  return card;
+}
+
+const COLS = [
+  {key: "title", label: "כותרת"},
+  {key: "assignees", label: "אחראי"},
+  {key: "status", label: "סטטוס"},
+  {key: "due", label: "תאריך יעד"},
+  {key: "link", label: "קישור לספק"},
+  {key: "price", label: "מחיר (יואן)"}
+];
+function sortVal(it, k) {
+  if (k === "status") { const i = S.statusOptions.findIndex(o => o.id === it.status); return i < 0 ? 99 : i; }
+  if (k === "assignees") return it.assignees.map(a => a.login).join(",");
+  if (k === "price") return it.price == null ? Infinity : it.price;
+  return it[k] || "￿";
+}
+function renderTable() {
+  const root = $("#tableView"); root.replaceChildren();
+  let items = [...filtered()];
+  if (S.sort.key) items.sort((a, b) => { const x = sortVal(a, S.sort.key), y = sortVal(b, S.sort.key); return (x > y ? 1 : x < y ? -1 : 0) * S.sort.dir; });
+  const thead = el("thead", {}, el("tr", {}, COLS.map(c => el("th", {onclick: () => { S.sort = {key: c.key, dir: S.sort.key === c.key ? -S.sort.dir : 1}; renderTable(); }},
+    c.label, S.sort.key === c.key ? (S.sort.dir > 0 ? " ▲" : " ▼") : ""))));
+  const tbody = el("tbody", {}, items.map(it => {
+    const o = statusById(it.status);
+    return el("tr", {onclick: () => openItem(it)},
+      el("td", {}, it.title),
+      el("td", {}, it.assignees.map(a => a.login).join(", ")),
+      el("td", {}, o ? [el("span", {class: "dot", style: `background:${COLORS[o.color] || COLORS.GRAY};margin-inline-end:6px`}), o.name] : "—"),
+      el("td", {}, fmtDate(it.due)),
+      el("td", {class: "ltr"}, it.link ? el("a", {href: it.link, target: "_blank", rel: "noopener", onclick: e => e.stopPropagation()}, it.link) : ""),
+      el("td", {class: "num"}, fmtPrice(it.price)));
+  }));
+  if (!items.length) tbody.append(el("tr", {}, el("td", {colspan: COLS.length, class: "empty"}, "אין משימות")));
+  root.append(el("table", {}, thead, tbody));
+  // רשימה למסכים קטנים
+  const ml = el("div", {class: "mlist"});
+  if (!items.length) ml.append(el("div", {class: "empty"}, "אין משימות"));
+  for (const it of items) {
+    const o = statusById(it.status);
+    ml.append(el("div", {class: "mrow", onclick: () => openItem(it)},
+      el("div", {class: "t"}, it.title),
+      el("div", {class: "meta"}, o ? el("span", {class: "chip"}, o.name) : null, metaChips(it))));
+  }
+  root.append(ml);
+}
+
+function renderTeam() {
+  const root = $("#teamView"); root.replaceChildren();
+  const login = el("input", {class: "ltr", placeholder: "שם משתמש ב־GitHub", autocomplete: "off", spellcheck: "false"});
+  const role = el("select", {}, el("option", {value: "WRITER"}, "עריכה (Write)"), el("option", {value: "READER"}, "צפייה בלבד (Read)"), el("option", {value: "ADMIN"}, "מנהל (Admin)"));
+  const addBtn = el("button", {class: "btn"}, "הוספת שותף");
+  addBtn.onclick = async () => {
+    const l = login.value.trim().replace(/^@/, "");
+    if (!l) { toast("הזן שם משתמש", true); return; }
+    addBtn.disabled = true;
+    try {
+      const u = await findUser(l);
+      await setCollaborator(u.id, role.value);
+      toast(`${u.login} נוסף ללוח`);
+      login.value = "";
+      await loadCollaborators(); renderTeam();
+    } catch (e) { handleErr(e); }
+    finally { addBtn.disabled = false; }
+  };
+  const addPanel = el("div", {class: "panel"},
+    el("h2", {}, "הוספת שותף ללוח"),
+    el("div", {class: "row"}, login, role, addBtn),
+    el("p", {class: "note"}, "ההרשאה חלה על הלוח הזה בלבד. רק בעלים או מנהל של הלוח יכולים להוסיף שותפים."));
+
+  const listPanel = el("div", {class: "panel"}, el("h2", {}, "מי עובד על הלוח"));
+  const ul = el("ul", {class: "people"});
+  const owner = S.people.get(CONFIG.owner.toLowerCase());
+  if (owner) ul.append(personRow(owner, "בעלים", null));
+  if (S.collaborators) {
+    const ROLE = {ADMIN: "מנהל", WRITER: "עריכה", READER: "צפייה", NONE: "ללא"};
+    for (const c of S.collaborators) ul.append(personRow(c, ROLE[c.role] || c.role, c));
+    if (!S.collaborators.length) listPanel.append(el("p", {class: "note"}, "עדיין אין שותפים נוספים."));
+  } else {
+    listPanel.append(el("p", {class: "note"}, "לא ניתן לטעון כאן את רשימת השותפים. אפשר לראות אותה ב־GitHub: ",
+      el("a", {href: S.project.url + "/settings/access", target: "_blank", rel: "noopener"}, "ניהול גישה")));
+  }
+  listPanel.append(ul);
+
+  const me = S.viewer;
+  const mePanel = el("div", {class: "panel"},
+    el("h2", {}, "מחובר כעת"),
+    el("ul", {class: "people"}, personRow(me, "אתה", null)),
+    el("p", {class: "note"}, "לוח ב־GitHub: ", el("a", {href: S.project.url, target: "_blank", rel: "noopener"}, S.project.url)));
+  root.append(addPanel, listPanel, mePanel);
+}
+function personRow(p, roleLabel, collab) {
+  return el("li", {},
+    p.avatarUrl ? el("img", {src: p.avatarUrl, alt: ""}) : null,
+    el("div", {class: "who"}, p.login, el("small", {}, [p.name, roleLabel].filter(Boolean).join(" · "))),
+    collab ? el("button", {class: "btn secondary", onclick: async ev => {
+      if (!confirm(`להסיר את ${p.login} מהלוח?`)) return;
+      ev.target.disabled = true;
+      try { await setCollaborator(p.id, "NONE"); toast(`${p.login} הוסר`); await loadCollaborators(); renderTeam(); }
+      catch (e) { handleErr(e); ev.target.disabled = false; }
+    }}, "הסרה") : null);
+}
+
+/* ================== דיאלוג משימה ================== */
+function openItem(it, presetStatus) {
+  S.editing = it || null;
+  const isDraft = !it || it.contentType === "DraftIssue";
+  $("#dlgTitle").textContent = it ? "עריכת משימה" : "משימה חדשה";
+  $("#fTitle").value = it ? it.title : "";
+  $("#fTitle").disabled = !isDraft;
+  $("#fBody").value = it ? it.body : "";
+  $("#fBody").disabled = !isDraft;
+  const st = $("#fStatus"); st.replaceChildren(el("option", {value: ""}, "ללא סטטוס"),
+    ...S.statusOptions.map(o => el("option", {value: o.id}, o.name)));
+  st.value = it ? (it.status || "") : (presetStatus || (S.statusOptions[0] && S.statusOptions[0].id) || "");
+  $("#fDue").value = it && it.due ? it.due : "";
+  $("#fLink").value = it && it.link ? it.link : "";
+  $("#fPrice").value = it && it.price != null ? it.price : "";
+  // אחראים
+  const box = $("#fAssignees"); box.replaceChildren();
+  const pool = new Map(S.people);
+  const chosen = new Set(it ? it.assignees.map(a => a.login.toLowerCase()) : []);
+  for (const p of pool.values()) {
+    if (!p.id) continue;
+    const cb = el("input", {type: "checkbox", value: p.id, checked: chosen.has(p.login.toLowerCase()), disabled: !isDraft});
+    box.append(el("label", {}, cb, p.avatarUrl ? el("img", {src: p.avatarUrl, alt: ""}) : null, p.login));
+  }
+  $("#assigneeHint").textContent = isDraft ? "אפשר לבחור את בעל הלוח ואת השותפים שנוספו." : "בפריט מסוג Issue משנים כותרת, הערות ואחראי ב־GitHub.";
+  const gh = $("#fGhLink");
+  if (it && it.url) { gh.href = it.url; gh.classList.remove("hidden"); } else gh.classList.add("hidden");
+  $("#dlgDelete").classList.toggle("hidden", !it);
+  $("#itemDlg").showModal();
+  if (!it) setTimeout(() => $("#fTitle").focus(), 50);
+}
+
+$("#dlgClose").onclick = () => $("#itemDlg").close();
+$("#itemForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const title = $("#fTitle").value.trim();
+  if (!title) { toast("חסרה כותרת", true); return; }
+  const link = $("#fLink").value.trim();
+  if (link && !/^https?:\/\//i.test(link)) { toast("הקישור צריך להתחיל ב־http:// או https://", true); return; }
+  const data = {
+    title, body: $("#fBody").value,
+    status: $("#fStatus").value, due: $("#fDue").value, link,
+    price: $("#fPrice").value === "" ? "" : $("#fPrice").value,
+    assigneeIds: [...$("#fAssignees").querySelectorAll("input:checked")].map(i => i.value)
+  };
+  const btn = $("#dlgSave"); btn.disabled = true; btn.textContent = "שומר…";
+  try {
+    await saveItem(data);
+    $("#itemDlg").close();
+    toast(S.editing ? "נשמר" : "המשימה נוספה");
+    await refresh(true);
+  } catch (err) { handleErr(err); }
+  finally { btn.disabled = false; btn.textContent = "שמירה"; }
+});
+$("#dlgDelete").onclick = async () => {
+  const it = S.editing; if (!it) return;
+  if (!confirm(`למחוק את "${it.title}" מהלוח? אי אפשר לבטל את הפעולה.`)) return;
+  try { await deleteItem(it); $("#itemDlg").close(); toast("נמחק"); await refresh(true); }
+  catch (e) { handleErr(e); }
+};
+
+/* ================== כניסה, רענון, ניווט ================== */
+function showOnly(id) {
+  for (const v of ["#loginView", "#appView", "#loadingView"]) $(v).classList.toggle("hidden", v !== id);
+  const inApp = id === "#appView";
+  $("#refreshBtn").classList.toggle("hidden", !inApp);
+  $("#logoutBtn").classList.toggle("hidden", !inApp);
+}
+async function refresh(quiet) {
+  if (!quiet) showOnly("#loadingView");
+  try {
+    await loadAll();
+    await loadCollaborators();
+    showOnly("#appView"); render();
+  } catch (e) {
+    if (e.auth || !S.project) { handleErr(e); if (!S.project) { showOnly("#loginView"); } }
+    else handleErr(e);
+  }
+}
+function logout() {
+  try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+  S.token = null; S.project = null; S.items = []; S.people.clear(); S.collaborators = null;
+  showOnly("#loginView");
+}
+$("#loginBtn").onclick = async () => {
+  const t = $("#tokenInput").value.trim();
+  if (!t) { toast("הדבק טוקן", true); return; }
+  S.token = t;
+  $("#loginBtn").disabled = true;
+  try {
+    await gql(`query{ viewer{ login } }`);
+    try { localStorage.setItem(TOKEN_KEY, t); } catch (_) {}
+    $("#tokenInput").value = "";
+    await refresh();
+  } catch (e) { S.token = null; handleErr(e); showOnly("#loginView"); }
+  finally { $("#loginBtn").disabled = false; }
+};
+$("#tokenInput").addEventListener("keydown", e => { if (e.key === "Enter") $("#loginBtn").click(); });
+$("#logoutBtn").onclick = () => { if (confirm("להתנתק ולמחוק את הטוקן מהדפדפן הזה?")) logout(); };
+$("#refreshBtn").onclick = () => refresh(true).then(() => toast("עודכן"));
+$("#addBtn").onclick = () => openItem(null);
+$("#search").addEventListener("input", e => { S.search = e.target.value; render(); });
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.project) refresh(true); });
+
+$("#tokenLink").href = "https://github.com/settings/tokens/new?scopes=project&description=" + encodeURIComponent("99Plus WebApp");
+
+(function start() {
+  let t = null;
+  try { t = localStorage.getItem(TOKEN_KEY); } catch (_) {}
+  if (t) { S.token = t; refresh(); } else showOnly("#loginView");
+})();
+</script>
+</body>
+</html>
