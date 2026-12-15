@@ -129,19 +129,23 @@
 <section class="login hidden" id="loginView">
   <div class="panel">
     <h2>כניסה לאפליקציה</h2>
-    <p>האפליקציה עובדת ישירות מול הלוח ב־GitHub. כדי להתחבר צריך טוקן GitHub אישי, פעם אחת בכל מכשיר:</p>
-    <ol>
-      <li>התחבר ל־GitHub בחשבון שיש לו גישה ללוח.</li>
-      <li>פתח את <a id="tokenLink" target="_blank" rel="noopener">דף יצירת הטוקן</a>. ההרשאה <b>project</b> כבר מסומנת שם.</li>
-      <li>בחר תוקף, לחץ <b>Generate token</b>, העתק את הטוקן והדבק אותו כאן.</li>
-    </ol>
-    <label class="f">טוקן GitHub
-      <input id="tokenInput" class="ltr" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_...">
+    <p>הכניסה מיועדת לחשבון הצוות בלבד. נשלח למייל קישור כניסה.</p>
+    <label class="f">אימייל
+      <input id="emailInput" class="ltr" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="name@example.com">
     </label>
     <div class="row" style="margin-top:12px">
-      <button class="btn" id="loginBtn">כניסה</button>
+      <button class="btn" id="sendCodeBtn">שליחת קוד כניסה</button>
     </div>
-    <p class="note">הטוקן נשמר רק בדפדפן הזה ונשלח רק ל־GitHub. אפשר למחוק אותו בכל רגע עם "התנתקות".</p>
+    <div id="codeStep" class="hidden" style="margin-top:14px">
+      <p class="note" style="margin-top:0">פתח את המייל ולחץ על הקישור, באותו מכשיר ובאותו דפדפן. אם קיבלת במייל קוד, אפשר להזין אותו כאן:</p>
+      <label class="f">קוד מהמייל (לא חובה)
+        <input id="codeInput" class="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+      </label>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="verifyBtn">כניסה</button>
+      </div>
+    </div>
+    <p class="note hidden" id="notMemberNote"></p>
   </div>
 </section>
 
@@ -155,6 +159,7 @@
 
   <div class="toolbar" id="itemsToolbar">
     <input type="search" id="search" placeholder="חיפוש לפי כותרת או קישור…">
+    <select id="actorSel" title="מי עובד במכשיר הזה" style="border:1px solid var(--line);border-radius:10px;padding:9px 8px;background:var(--card);max-width:34%"></select>
     <button class="btn" id="addBtn">+ משימה</button>
   </div>
   <p class="rule" id="ruleBox"></p>
@@ -184,7 +189,6 @@
       </label>
       <div class="f" style="display:grid;gap:5px;font-size:14px;font-weight:600">אחראי
         <div class="assignees" id="fAssignees"></div>
-        <span class="hint" id="assigneeHint"></span>
       </div>
       <label class="f">תאריך יעד
         <input id="fDue" type="date">
@@ -198,7 +202,7 @@
       <label class="f">הערות
         <textarea id="fBody"></textarea>
       </label>
-      <a id="fGhLink" target="_blank" rel="noopener" class="hidden">פתיחה ב־GitHub</a>
+      <p class="hint" id="fMeta"></p>
     </div>
     <div class="dlg-foot">
       <button type="button" class="btn danger hidden" id="dlgDelete">מחיקה</button>
@@ -210,28 +214,20 @@
 
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
-/* ================== הגדרות ================== */
-const CONFIG = {
-  owner: "longfuglobal-bot",   // החשבון שבו נמצא הלוח
-  projectNumber: 1,            // מספר הפרויקט ב־GitHub
-  fields: {                    // שמות השדות בלוח
-    status: "Status",
-    due: "תאריך יעד",
-    link: "קישור לספק",
-    price: "מחיר ספק (יואן)"
-  },
-  rule: 'כלל עבודה: מי שבודק מוצר מעביר אותו ל"ממתין לאישור", והשותף שאישר מעביר אותו ל"מוכן להעלאה".'
-};
-const TOKEN_KEY = "99plus.token";
-const API = "https://api.github.com/graphql";
+/* ================== הגדרות ==================
+   כתובת הפרויקט והמפתח הציבורי (anon / publishable) נטענים מ־config.js.
+   המפתח הציבורי בטוח לדפדפן: ההרשאות נאכפות במסד הנתונים עם RLS.
+   מפתח service_role לעולם לא נכנס לקוד או לדפדפן. */
+const CFG = window.APP_CONFIG || {};
+const RULE = 'כלל עבודה: מי שבודק מוצר מעביר אותו ל"ממתין לאישור", והשותף שאישר מעביר אותו ל"מוכן להעלאה".';
 
 /* ================== מצב ================== */
 const S = {
-  token: null, viewer: null, project: null,
-  fields: {}, statusOptions: [], items: [],
-  people: new Map(),      // login -> {id, login, avatarUrl, name}
-  collaborators: null,    // null = לא נטען / לא נתמך
+  db: null, session: null, me: null,
+  statusOptions: [], items: [], team: [], workers: [], actor: null,
   tab: "board", search: "", sort: {key: null, dir: 1}, editing: null
 };
 
@@ -243,7 +239,6 @@ const el = (tag, attrs = {}, ...kids) => {
     if (v == null || v === false) continue;
     if (k === "class") n.className = v;
     else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
-    else if (k === "html") n.innerHTML = v;
     else n.setAttribute(k, v === true ? "" : v);
   }
   for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
@@ -257,184 +252,75 @@ function toast(msg, isErr = false) {
 }
 const COLORS = {GRAY:"#94a3b8",BLUE:"#3b82f6",GREEN:"#22c55e",YELLOW:"#eab308",ORANGE:"#f97316",RED:"#ef4444",PINK:"#ec4899",PURPLE:"#a855f7"};
 const fmtDate = d => { if (!d) return ""; const [y,m,dd] = d.split("-"); return `${dd}/${m}/${y}`; };
+const fmtDateTime = d => d ? new Date(d).toLocaleString("he-IL", {dateStyle: "short", timeStyle: "short"}) : "";
 const todayISO = () => new Date().toISOString().slice(0,10);
 const fmtPrice = n => n == null ? "" : "¥" + Number(n).toLocaleString("he-IL", {maximumFractionDigits: 2});
+const nameOf = id => { const w = S.workers.find(x => x.id === id); return w ? w.name : ""; };
+const ACTOR_KEY = "99plus.actor";
 
-/* ================== GraphQL ================== */
-async function gql(query, variables = {}) {
-  let res;
-  try {
-    res = await fetch(API, {
-      method: "POST",
-      headers: {"Authorization": "bearer " + S.token, "Content-Type": "application/json"},
-      body: JSON.stringify({query, variables})
-    });
-  } catch (e) { throw new Error("אין חיבור לרשת או ש־GitHub לא זמין כרגע."); }
-  if (res.status === 401) { const e = new Error("הטוקן לא תקף או שפג תוקפו. התחבר מחדש."); e.auth = true; throw e; }
-  const data = await res.json().catch(() => ({}));
-  if (data.errors && data.errors.length) {
-    const m = data.errors.map(e => e.message).join("; ");
-    const e = new Error(m); e.gql = data.errors; e.partial = data.data; throw e;
-  }
-  return data.data;
-}
-
-const FIELD_FRAG = `
-  fields(first:50){ nodes{ __typename
-    ... on ProjectV2FieldCommon{ id name dataType }
-    ... on ProjectV2SingleSelectField{ id name dataType options{ id name color } } } }`;
-const ITEM_FRAG = `
-  id type isArchived
-  content{ __typename
-    ... on DraftIssue{ id title body assignees(first:10){ nodes{ id login avatarUrl } } }
-    ... on Issue{ id title body url number assignees(first:10){ nodes{ id login avatarUrl } } }
-    ... on PullRequest{ id title body url number assignees(first:10){ nodes{ id login avatarUrl } } } }
-  fieldValues(first:30){ nodes{ __typename
-    ... on ProjectV2ItemFieldTextValue{ text field{ ... on ProjectV2FieldCommon{ id } } }
-    ... on ProjectV2ItemFieldNumberValue{ number field{ ... on ProjectV2FieldCommon{ id } } }
-    ... on ProjectV2ItemFieldDateValue{ date field{ ... on ProjectV2FieldCommon{ id } } }
-    ... on ProjectV2ItemFieldSingleSelectValue{ optionId field{ ... on ProjectV2FieldCommon{ id } } } } }`;
+/* ================== שכבת נתונים (Supabase) ================== */
+function check({data, error}) { if (error) throw error; return data; }
 
 async function loadAll() {
-  const q = `query($login:String!,$number:Int!,$after:String){
-    viewer{ id login name avatarUrl }
-    user(login:$login){ id login name avatarUrl projectV2(number:$number){ id title url shortDescription ${FIELD_FRAG}
-      items(first:100, after:$after){ pageInfo{ hasNextPage endCursor } nodes{ ${ITEM_FRAG} } } } } }`;
-  let after = null, items = [], first = null;
-  do {
-    const d = await gql(q, {login: CONFIG.owner, number: CONFIG.projectNumber, after});
-    if (!d.user || !d.user.projectV2) throw new Error("הלוח לא נמצא, או שלחשבון הזה אין אליו גישה.");
-    if (!first) first = d;
-    const p = d.user.projectV2;
-    items = items.concat(p.items.nodes);
-    after = p.items.pageInfo.hasNextPage ? p.items.pageInfo.endCursor : null;
-  } while (after);
-
-  S.viewer = first.viewer;
-  const owner = first.user, p = first.user.projectV2;
-  S.project = {id: p.id, title: p.title, url: p.url, description: p.shortDescription};
-  rememberPerson(S.viewer); rememberPerson(owner);
-
-  // שדות
-  S.fields = {};
-  const byName = {};
-  for (const f of p.fields.nodes) if (f && f.id) byName[f.name] = f;
-  for (const [key, name] of Object.entries(CONFIG.fields)) S.fields[key] = byName[name] || null;
-  S.statusOptions = (S.fields.status && S.fields.status.options) || [];
-
-  // פריטים
-  S.items = items.filter(n => n && !n.isArchived && n.content).map(normalizeItem);
-  S.items.forEach(it => it.assignees.forEach(rememberPerson));
+  const [statuses, tasks, team, workers] = await Promise.all([
+    S.db.from("task_statuses").select("code,label,position,color").order("position"),
+    S.db.from("tasks").select("*, task_assignees(worker_id)").order("created_at"),
+    S.db.from("team_members").select("email,display_name,role").order("added_at"),
+    S.db.from("workers").select("id,name,active").order("created_at")
+  ]);
+  S.workers = check(workers);
+  S.statusOptions = check(statuses).map(s => ({id: s.code, name: s.label, color: s.color}));
+  S.team = check(team);
+  S.items = check(tasks).map(t => ({
+    id: t.id, title: t.title, body: t.body || "", status: t.status,
+    due: t.due_date, link: t.supplier_url,
+    price: t.supplier_price_cny == null ? null : Number(t.supplier_price_cny),
+    assignees: (t.task_assignees || []).map(a => a.worker_id),
+    createdBy: t.created_by_name || "", updatedBy: t.updated_by_name || "", createdAt: t.created_at, updatedAt: t.updated_at
+  }));
 }
 
-function normalizeItem(n) {
-  const c = n.content, vals = {};
-  for (const v of n.fieldValues.nodes) {
-    if (!v || !v.field) continue;
-    const fid = v.field.id;
-    if ("text" in v) vals[fid] = v.text;
-    else if ("number" in v) vals[fid] = v.number;
-    else if ("date" in v) vals[fid] = v.date;
-    else if ("optionId" in v) vals[fid] = v.optionId;
-  }
-  const F = S.fields;
-  return {
-    id: n.id, type: n.type, contentType: c.__typename, contentId: c.id,
-    title: c.title || "", body: c.body || "", url: c.url || null,
-    assignees: (c.assignees && c.assignees.nodes) || [],
-    status: F.status ? vals[F.status.id] || null : null,
-    due: F.due ? vals[F.due.id] || null : null,
-    link: F.link ? vals[F.link.id] || null : null,
-    price: F.price && vals[F.price.id] != null ? vals[F.price.id] : null
-  };
-}
-function rememberPerson(p) { if (p && p.login) S.people.set(p.login.toLowerCase(), p); }
-
-async function loadCollaborators() {
-  const q = `query($login:String!,$number:Int!){ user(login:$login){ projectV2(number:$number){
-    collaborators(first:100){ edges{ role node{ __typename ... on User{ id login name avatarUrl } } } } } } }`;
-  try {
-    const d = await gql(q, {login: CONFIG.owner, number: CONFIG.projectNumber});
-    S.collaborators = d.user.projectV2.collaborators.edges
-      .filter(e => e.node && e.node.login)
-      .map(e => ({...e.node, role: e.role}));
-    S.collaborators.forEach(rememberPerson);
-  } catch (e) {
-    S.collaborators = null; // לא נתמך או אין הרשאה לרשימה
-    S.collabError = e.message;
-  }
-}
-
-/* ================== פעולות ================== */
-async function setField(itemId, key, value) {
-  const f = S.fields[key];
-  if (!f) throw new Error(`השדה "${CONFIG.fields[key]}" לא קיים בלוח.`);
-  if (value === null || value === "" || value === undefined) {
-    await gql(`mutation($p:ID!,$i:ID!,$f:ID!){ clearProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f}){ clientMutationId } }`,
-      {p: S.project.id, i: itemId, f: f.id});
-    return;
-  }
-  let v;
-  if (key === "status") v = {singleSelectOptionId: value};
-  else if (key === "due") v = {date: value};
-  else if (key === "price") v = {number: Number(value)};
-  else v = {text: String(value)};
-  await gql(`mutation($p:ID!,$i:ID!,$f:ID!,$v:ProjectV2FieldValue!){ updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:$v}){ projectV2Item{ id } } }`,
-    {p: S.project.id, i: itemId, f: f.id, v});
-}
-
-async function moveStatus(item, optionId) {
+async function moveStatus(item, code) {
   const prev = item.status;
-  item.status = optionId; render();
-  try { await setField(item.id, "status", optionId); toast("הסטטוס עודכן"); }
+  item.status = code; render();
+  try { check(await S.db.from("tasks").update({status: code, updated_by_name: S.actor}).eq("id", item.id).select("id")); toast("הסטטוס עודכן"); }
   catch (e) { item.status = prev; render(); handleErr(e); }
 }
 
 async function saveItem(data) {
-  const it = S.editing;
-  if (!it) {
-    const d = await gql(`mutation($p:ID!,$t:String!,$b:String,$a:[ID!]){ addProjectV2DraftIssue(input:{projectId:$p,title:$t,body:$b,assigneeIds:$a}){ projectItem{ id } } }`,
-      {p: S.project.id, t: data.title, b: data.body || null, a: data.assigneeIds});
-    const id = d.addProjectV2DraftIssue.projectItem.id;
-    for (const k of ["status","due","link","price"]) if (data[k] !== "" && data[k] != null && S.fields[k]) await setField(id, k, data[k]);
-    return;
+  const row = {
+    title: data.title, body: data.body || "", status: data.status || null,
+    due_date: data.due || null, supplier_url: data.link || null,
+    supplier_price_cny: data.price === "" || data.price == null ? null : Number(data.price),
+    updated_by_name: S.actor
+  };
+  let id;
+  if (!S.editing) {
+    id = check(await S.db.from("tasks").insert({...row, created_by_name: S.actor}).select("id").single()).id;
+  } else {
+    id = S.editing.id;
+    const res = check(await S.db.from("tasks").update(row).eq("id", id).select("id"));
+    if (!res.length) throw new Error("המשימה לא נמצאה. ייתכן שנמחקה בינתיים.");
   }
-  if (it.contentType === "DraftIssue") {
-    const sameAssignees = JSON.stringify(it.assignees.map(a => a.id).sort()) === JSON.stringify([...data.assigneeIds].sort());
-    if (data.title !== it.title || (data.body || "") !== (it.body || "") || !sameAssignees) {
-      await gql(`mutation($d:ID!,$t:String,$b:String,$a:[ID!]){ updateProjectV2DraftIssue(input:{draftIssueId:$d,title:$t,body:$b,assigneeIds:$a}){ draftIssue{ id } } }`,
-        {d: it.contentId, t: data.title, b: data.body || "", a: data.assigneeIds});
-    }
-  }
-  const cur = {status: it.status || "", due: it.due || "", link: it.link || "", price: it.price == null ? "" : String(it.price)};
-  for (const k of ["status","due","link","price"]) {
-    const nv = data[k] == null ? "" : String(data[k]);
-    if (nv !== cur[k] && S.fields[k]) await setField(it.id, k, nv);
-  }
+  const before = new Set(S.editing ? S.editing.assignees : []);
+  const after = new Set(data.assignees);
+  const add = [...after].filter(e => !before.has(e)).map(e => ({task_id: id, worker_id: e}));
+  const del = [...before].filter(e => !after.has(e));
+  if (add.length) check(await S.db.from("task_assignees").insert(add));
+  if (del.length) check(await S.db.from("task_assignees").delete().eq("task_id", id).in("worker_id", del));
 }
 
 async function deleteItem(it) {
-  await gql(`mutation($p:ID!,$i:ID!){ deleteProjectV2Item(input:{projectId:$p,itemId:$i}){ deletedItemId } }`, {p: S.project.id, i: it.id});
-}
-
-async function findUser(login) {
-  const d = await gql(`query($l:String!){ user(login:$l){ id login name avatarUrl } }`, {l: login});
-  if (!d.user) throw new Error(`לא נמצא משתמש GitHub בשם "${login}".`);
-  rememberPerson(d.user);
-  return d.user;
-}
-
-async function setCollaborator(userId, role) {
-  await gql(`mutation($p:ID!,$c:[ProjectV2Collaborator!]!){ updateProjectV2Collaborators(input:{projectId:$p,collaborators:$c}){ clientMutationId } }`,
-    {p: S.project.id, c: [{userId, role}]});
+  const res = check(await S.db.from("tasks").delete().eq("id", it.id).select("id"));
+  if (!res.length) throw new Error("המחיקה לא בוצעה.");
 }
 
 function handleErr(e) {
   console.error(e);
-  if (e && e.auth) { logout(); toast(e.message, true); return; }
-  let m = (e && e.message) || "שגיאה לא ידועה";
-  if (/INSUFFICIENT_SCOPES|required scopes|scope/i.test(m)) m = "לטוקן חסרה ההרשאה project. צור טוקן חדש עם ההרשאה הזו.";
-  else if (/Resource not accessible|FORBIDDEN|not have permission/i.test(m)) m = "אין לחשבון הזה הרשאה לבצע את הפעולה.";
+  let m = (e && (e.message || e.error_description)) || "שגיאה לא ידועה";
+  if (/JWT|session|refresh token/i.test(m)) { m = "פג תוקף ההתחברות. התחבר מחדש."; logout(true); }
+  else if (/row-level security|permission denied|insufficient/i.test(m) || (e && e.code === "42501")) m = "אין לחשבון הזה הרשאה לבצע את הפעולה.";
+  else if (/Failed to fetch|NetworkError/i.test(m)) m = "אין חיבור לרשת או שהשרת לא זמין כרגע.";
   toast(m, true);
 }
 
@@ -445,19 +331,19 @@ function filtered() {
   if (!q) return S.items;
   return S.items.filter(it => (it.title + " " + (it.link || "") + " " + (it.body || "")).toLowerCase().includes(q));
 }
+function isDone(it) { const i = S.statusOptions.findIndex(o => o.id === it.status); return i >= 0 && i === S.statusOptions.length - 1; }
 function metaChips(it) {
   const chips = [];
   if (it.due) chips.push(el("span", {class: "chip" + (it.due < todayISO() && !isDone(it) ? " late" : "")}, "יעד " + fmtDate(it.due)));
   if (it.price != null) chips.push(el("span", {class: "chip", dir: "ltr"}, fmtPrice(it.price)));
-  if (it.assignees.length) chips.push(el("span", {class: "chip"}, it.assignees.map(a => a.login).join(", ")));
+  if (it.assignees.length) chips.push(el("span", {class: "chip"}, it.assignees.map(nameOf).join(", ")));
   if (it.link) chips.push(el("span", {class: "chip"}, "קישור לספק"));
   return chips;
 }
-function isDone(it) { const o = statusById(it.status); return o && S.statusOptions.indexOf(o) === S.statusOptions.length - 1; }
 
 function render() {
-  $("#appTitle").textContent = S.project ? S.project.title : "99Plus — ניהול עבודה";
-  $("#ruleBox").textContent = CONFIG.rule;
+  $("#ruleBox").textContent = RULE;
+  renderActor();
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === S.tab)));
   $("#boardView").classList.toggle("hidden", S.tab !== "board");
   $("#tableView").classList.toggle("hidden", S.tab !== "table");
@@ -518,7 +404,7 @@ const COLS = [
 ];
 function sortVal(it, k) {
   if (k === "status") { const i = S.statusOptions.findIndex(o => o.id === it.status); return i < 0 ? 99 : i; }
-  if (k === "assignees") return it.assignees.map(a => a.login).join(",");
+  if (k === "assignees") return it.assignees.map(nameOf).join(",");
   if (k === "price") return it.price == null ? Infinity : it.price;
   return it[k] || "￿";
 }
@@ -532,7 +418,7 @@ function renderTable() {
     const o = statusById(it.status);
     return el("tr", {onclick: () => openItem(it)},
       el("td", {}, it.title),
-      el("td", {}, it.assignees.map(a => a.login).join(", ")),
+      el("td", {}, it.assignees.map(nameOf).join(", ")),
       el("td", {}, o ? [el("span", {class: "dot", style: `background:${COLORS[o.color] || COLORS.GRAY};margin-inline-end:6px`}), o.name] : "—"),
       el("td", {}, fmtDate(it.due)),
       el("td", {class: "ltr"}, it.link ? el("a", {href: it.link, target: "_blank", rel: "noopener", onclick: e => e.stopPropagation()}, it.link) : ""),
@@ -540,7 +426,6 @@ function renderTable() {
   }));
   if (!items.length) tbody.append(el("tr", {}, el("td", {colspan: COLS.length, class: "empty"}, "אין משימות")));
   root.append(el("table", {}, thead, tbody));
-  // רשימה למסכים קטנים
   const ml = el("div", {class: "mlist"});
   if (!items.length) ml.append(el("div", {class: "empty"}, "אין משימות"));
   for (const it of items) {
@@ -554,87 +439,110 @@ function renderTable() {
 
 function renderTeam() {
   const root = $("#teamView"); root.replaceChildren();
-  const login = el("input", {class: "ltr", placeholder: "שם משתמש ב־GitHub", autocomplete: "off", spellcheck: "false"});
-  const role = el("select", {}, el("option", {value: "WRITER"}, "עריכה (Write)"), el("option", {value: "READER"}, "צפייה בלבד (Read)"), el("option", {value: "ADMIN"}, "מנהל (Admin)"));
-  const addBtn = el("button", {class: "btn"}, "הוספת שותף");
-  addBtn.onclick = async () => {
-    const l = login.value.trim().replace(/^@/, "");
-    if (!l) { toast("הזן שם משתמש", true); return; }
-    addBtn.disabled = true;
-    try {
-      const u = await findUser(l);
-      await setCollaborator(u.id, role.value);
-      toast(`${u.login} נוסף ללוח`);
-      login.value = "";
-      await loadCollaborators(); renderTeam();
-    } catch (e) { handleErr(e); }
-    finally { addBtn.disabled = false; }
-  };
-  const addPanel = el("div", {class: "panel"},
-    el("h2", {}, "הוספת שותף ללוח"),
-    el("div", {class: "row"}, login, role, addBtn),
-    el("p", {class: "note"}, "ההרשאה חלה על הלוח הזה בלבד. רק בעלים או מנהל של הלוח יכולים להוסיף שותפים."));
+  const meRow = S.team.find(t => t.email === S.me);
+  const isOwner = meRow && meRow.role === "owner";
 
-  const listPanel = el("div", {class: "panel"}, el("h2", {}, "מי עובד על הלוח"));
+  // אנשים לשיוך משימות
+  const wp = el("div", {class: "panel"}, el("h2", {}, "אנשים בצוות"),
+    el("p", {class: "note"}, "השמות שמופיעים בשדה \"אחראי\". אפשר להוסיף שמות נוספים."));
   const ul = el("ul", {class: "people"});
-  const owner = S.people.get(CONFIG.owner.toLowerCase());
-  if (owner) ul.append(personRow(owner, "בעלים", null));
-  if (S.collaborators) {
-    const ROLE = {ADMIN: "מנהל", WRITER: "עריכה", READER: "צפייה", NONE: "ללא"};
-    for (const c of S.collaborators) ul.append(personRow(c, ROLE[c.role] || c.role, c));
-    if (!S.collaborators.length) listPanel.append(el("p", {class: "note"}, "עדיין אין שותפים נוספים."));
-  } else {
-    listPanel.append(el("p", {class: "note"}, "לא ניתן לטעון כאן את רשימת השותפים. אפשר לראות אותה ב־GitHub: ",
-      el("a", {href: S.project.url + "/settings/access", target: "_blank", rel: "noopener"}, "ניהול גישה")));
+  for (const w of S.workers) {
+    ul.append(el("li", {},
+      el("div", {class: "who"}, w.name, el("small", {}, w.active ? (w.name === S.actor ? "עובד במכשיר הזה" : "פעיל") : "לא פעיל")),
+      el("button", {class: "btn secondary", onclick: async ev => {
+        ev.target.disabled = true;
+        try { check(await S.db.from("workers").update({active: !w.active}).eq("id", w.id).select("id")); await refresh(true); }
+        catch (e) { handleErr(e); ev.target.disabled = false; }
+      }}, w.active ? "השבתה" : "הפעלה")));
   }
-  listPanel.append(ul);
+  wp.append(ul);
+  const nm = el("input", {placeholder: "שם חדש"});
+  const addW = el("button", {class: "btn"}, "הוספה");
+  addW.onclick = async () => {
+    const name = nm.value.trim();
+    if (!name) { toast("הזן שם", true); return; }
+    addW.disabled = true;
+    try { check(await S.db.from("workers").insert({name})); toast("נוסף"); await refresh(true); }
+    catch (e) { if (/duplicate|unique/i.test(e.message || "")) toast("השם הזה כבר קיים", true); else handleErr(e); }
+    finally { addW.disabled = false; }
+  };
+  wp.append(el("div", {class: "row", style: "margin-top:10px"}, nm, addW));
+  root.append(wp);
 
-  const me = S.viewer;
-  const mePanel = el("div", {class: "panel"},
-    el("h2", {}, "מחובר כעת"),
-    el("ul", {class: "people"}, personRow(me, "אתה", null)),
-    el("p", {class: "note"}, "לוח ב־GitHub: ", el("a", {href: S.project.url, target: "_blank", rel: "noopener"}, S.project.url)));
-  root.append(addPanel, listPanel, mePanel);
+  // חשבונות כניסה
+  const ROLE = {owner: "בעלים", member: "חבר צוות"};
+  const lp = el("div", {class: "panel"}, el("h2", {}, "חשבונות כניסה"));
+  const lu = el("ul", {class: "people"});
+  for (const m of S.team) {
+    lu.append(el("li", {},
+      el("div", {class: "who"}, m.email, el("small", {}, [ROLE[m.role] || m.role, m.email === S.me ? "מחובר עכשיו" : null].filter(Boolean).join(" · "))),
+      isOwner && m.role !== "owner" ? el("button", {class: "btn secondary", onclick: async ev => {
+        if (!confirm(`להסיר את ${m.email}? החשבון לא יוכל לראות או לערוך את הנתונים.`)) return;
+        ev.target.disabled = true;
+        try { check(await S.db.from("team_members").delete().eq("email", m.email).select("email")); toast("הוסר"); await refresh(true); }
+        catch (e) { handleErr(e); ev.target.disabled = false; }
+      }}, "הסרה") : null));
+  }
+  lp.append(lu);
+  if (isOwner && S.team.length < 2) {
+    const email = el("input", {class: "ltr", type: "email", placeholder: "אימייל כניסה נוסף", autocomplete: "off", spellcheck: "false"});
+    const addBtn = el("button", {class: "btn"}, "הוספת חשבון");
+    addBtn.onclick = async () => {
+      const e = email.value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { toast("הזן אימייל תקין", true); return; }
+      addBtn.disabled = true;
+      try { check(await S.db.from("team_members").insert({email: e, role: "member"})); toast("החשבון נוסף"); await refresh(true); }
+      catch (err) { if (/שני חברים|check/i.test(err.message || "")) toast("אפשר לכל היותר שני חשבונות כניסה", true); else handleErr(err); }
+      finally { addBtn.disabled = false; }
+    };
+    lp.append(el("div", {class: "row", style: "margin-top:10px"}, email, addBtn));
+  }
+  lp.append(el("p", {class: "note"}, "רק חשבונות שברשימה הזו יכולים לקרוא ולערוך את הנתונים. לכל היותר שני חשבונות."));
+  root.append(lp);
+
+  root.append(el("div", {class: "panel"},
+    el("h2", {}, "גיבוי"),
+    el("p", {class: "note"}, "הורדת עותק של כל המשימות כקובץ JSON. מומלץ לשמור אותו בתיקייה פרטית."),
+    el("div", {class: "row"}, el("button", {class: "btn secondary", onclick: exportJson}, "הורדת גיבוי"))));
 }
-function personRow(p, roleLabel, collab) {
-  return el("li", {},
-    p.avatarUrl ? el("img", {src: p.avatarUrl, alt: ""}) : null,
-    el("div", {class: "who"}, p.login, el("small", {}, [p.name, roleLabel].filter(Boolean).join(" · "))),
-    collab ? el("button", {class: "btn secondary", onclick: async ev => {
-      if (!confirm(`להסיר את ${p.login} מהלוח?`)) return;
-      ev.target.disabled = true;
-      try { await setCollaborator(p.id, "NONE"); toast(`${p.login} הוסר`); await loadCollaborators(); renderTeam(); }
-      catch (e) { handleErr(e); ev.target.disabled = false; }
-    }}, "הסרה") : null);
+
+function renderActor() {
+  const sel = $("#actorSel");
+  const active = S.workers.filter(w => w.active);
+  if (S.actor && !active.some(w => w.name === S.actor)) S.actor = null;
+  sel.replaceChildren(el("option", {value: ""}, "מי אני?"), ...active.map(w => el("option", {value: w.name, selected: w.name === S.actor}, w.name)));
+  sel.value = S.actor || "";
+}
+
+function exportJson() {
+  const data = {exportedAt: new Date().toISOString(), source: "supabase", statuses: S.statusOptions, team: S.team, workers: S.workers,
+    tasks: S.items.map(t => ({...t, assigneeNames: t.assignees.map(nameOf)}))};
+  const a = el("a", {href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"})),
+    download: `99plus-backup-${todayISO()}.json`});
+  document.body.append(a); a.click(); a.remove();
 }
 
 /* ================== דיאלוג משימה ================== */
 function openItem(it, presetStatus) {
   S.editing = it || null;
-  const isDraft = !it || it.contentType === "DraftIssue";
   $("#dlgTitle").textContent = it ? "עריכת משימה" : "משימה חדשה";
   $("#fTitle").value = it ? it.title : "";
-  $("#fTitle").disabled = !isDraft;
   $("#fBody").value = it ? it.body : "";
-  $("#fBody").disabled = !isDraft;
-  const st = $("#fStatus"); st.replaceChildren(el("option", {value: ""}, "ללא סטטוס"),
-    ...S.statusOptions.map(o => el("option", {value: o.id}, o.name)));
+  const st = $("#fStatus");
+  st.replaceChildren(el("option", {value: ""}, "ללא סטטוס"), ...S.statusOptions.map(o => el("option", {value: o.id}, o.name)));
   st.value = it ? (it.status || "") : (presetStatus || (S.statusOptions[0] && S.statusOptions[0].id) || "");
   $("#fDue").value = it && it.due ? it.due : "";
   $("#fLink").value = it && it.link ? it.link : "";
   $("#fPrice").value = it && it.price != null ? it.price : "";
-  // אחראים
   const box = $("#fAssignees"); box.replaceChildren();
-  const pool = new Map(S.people);
-  const chosen = new Set(it ? it.assignees.map(a => a.login.toLowerCase()) : []);
-  for (const p of pool.values()) {
-    if (!p.id) continue;
-    const cb = el("input", {type: "checkbox", value: p.id, checked: chosen.has(p.login.toLowerCase()), disabled: !isDraft});
-    box.append(el("label", {}, cb, p.avatarUrl ? el("img", {src: p.avatarUrl, alt: ""}) : null, p.login));
+  const chosen = new Set(it ? it.assignees : []);
+  for (const w of S.workers) {
+    if (!w.active && !chosen.has(w.id)) continue;
+    box.append(el("label", {}, el("input", {type: "checkbox", value: w.id, checked: chosen.has(w.id)}), w.name));
   }
-  $("#assigneeHint").textContent = isDraft ? "אפשר לבחור את בעל הלוח ואת השותפים שנוספו." : "בפריט מסוג Issue משנים כותרת, הערות ואחראי ב־GitHub.";
-  const gh = $("#fGhLink");
-  if (it && it.url) { gh.href = it.url; gh.classList.remove("hidden"); } else gh.classList.add("hidden");
+  if (!it && !chosen.size && S.actor) { const me = S.workers.find(w => w.name === S.actor); const cb = me && box.querySelector(`input[value="${me.id}"]`); if (cb) cb.checked = true; }
+  $("#fMeta").textContent = it ? [`נוצר ${fmtDateTime(it.createdAt)}` + (it.createdBy ? ` על ידי ${it.createdBy}` : ""),
+                                   `עודכן ${fmtDateTime(it.updatedAt)}` + (it.updatedBy ? ` על ידי ${it.updatedBy}` : "")].join(" · ") : "";
   $("#dlgDelete").classList.toggle("hidden", !it);
   $("#itemDlg").showModal();
   if (!it) setTimeout(() => $("#fTitle").focus(), 50);
@@ -648,10 +556,8 @@ $("#itemForm").addEventListener("submit", async e => {
   const link = $("#fLink").value.trim();
   if (link && !/^https?:\/\//i.test(link)) { toast("הקישור צריך להתחיל ב־http:// או https://", true); return; }
   const data = {
-    title, body: $("#fBody").value,
-    status: $("#fStatus").value, due: $("#fDue").value, link,
-    price: $("#fPrice").value === "" ? "" : $("#fPrice").value,
-    assigneeIds: [...$("#fAssignees").querySelectorAll("input:checked")].map(i => i.value)
+    title, body: $("#fBody").value, status: $("#fStatus").value, due: $("#fDue").value, link,
+    price: $("#fPrice").value, assignees: [...$("#fAssignees").querySelectorAll("input:checked")].map(i => i.value)
   };
   const btn = $("#dlgSave"); btn.disabled = true; btn.textContent = "שומר…";
   try {
@@ -664,7 +570,7 @@ $("#itemForm").addEventListener("submit", async e => {
 });
 $("#dlgDelete").onclick = async () => {
   const it = S.editing; if (!it) return;
-  if (!confirm(`למחוק את "${it.title}" מהלוח? אי אפשר לבטל את הפעולה.`)) return;
+  if (!confirm(`למחוק את "${it.title}"? אי אפשר לבטל את הפעולה.`)) return;
   try { await deleteItem(it); $("#itemDlg").close(); toast("נמחק"); await refresh(true); }
   catch (e) { handleErr(e); }
 };
@@ -680,45 +586,75 @@ async function refresh(quiet) {
   if (!quiet) showOnly("#loadingView");
   try {
     await loadAll();
-    await loadCollaborators();
+    if (!S.team.some(t => t.email === S.me)) {
+      // מחובר, אבל לא ברשימת הצוות: RLS מחזיר רשימה ריקה
+      const note = $("#notMemberNote");
+      note.textContent = `החשבון ${S.me} לא מורשה לגשת לנתונים. אם אתה חלק מהצוות, בקש מהבעלים להוסיף את האימייל הזה.`;
+      note.classList.remove("hidden");
+      await S.db.auth.signOut();
+      showOnly("#loginView");
+      return;
+    }
     showOnly("#appView"); render();
-  } catch (e) {
-    if (e.auth || !S.project) { handleErr(e); if (!S.project) { showOnly("#loginView"); } }
-    else handleErr(e);
-  }
+  } catch (e) { handleErr(e); if (!quiet) showOnly("#loginView"); }
 }
-function logout() {
-  try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
-  S.token = null; S.project = null; S.items = []; S.people.clear(); S.collaborators = null;
+async function logout(silent) {
+  try { await S.db.auth.signOut(); } catch (_) {}
+  S.session = null; S.me = null; S.items = []; S.team = [];
   showOnly("#loginView");
+  if (!silent) toast("התנתקת");
 }
-$("#loginBtn").onclick = async () => {
-  const t = $("#tokenInput").value.trim();
-  if (!t) { toast("הדבק טוקן", true); return; }
-  S.token = t;
-  $("#loginBtn").disabled = true;
+
+$("#sendCodeBtn").onclick = async () => {
+  const email = $("#emailInput").value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("הזן אימייל תקין", true); return; }
+  $("#sendCodeBtn").disabled = true;
   try {
-    await gql(`query{ viewer{ login } }`);
-    try { localStorage.setItem(TOKEN_KEY, t); } catch (_) {}
-    $("#tokenInput").value = "";
-    await refresh();
-  } catch (e) { S.token = null; handleErr(e); showOnly("#loginView"); }
-  finally { $("#loginBtn").disabled = false; }
+    check(await S.db.auth.signInWithOtp({email, options: {emailRedirectTo: location.origin + location.pathname}}));
+    $("#codeStep").classList.remove("hidden");
+    $("#codeInput").focus();
+    toast("נשלח מייל עם קישור כניסה. בדוק את תיבת הדואר.");
+  } catch (e) { handleErr(e); }
+  finally { $("#sendCodeBtn").disabled = false; }
 };
-$("#tokenInput").addEventListener("keydown", e => { if (e.key === "Enter") $("#loginBtn").click(); });
-$("#logoutBtn").onclick = () => { if (confirm("להתנתק ולמחוק את הטוקן מהדפדפן הזה?")) logout(); };
+$("#verifyBtn").onclick = async () => {
+  const email = $("#emailInput").value.trim().toLowerCase();
+  const token = $("#codeInput").value.trim();
+  if (!token) { toast("הזן את הקוד מהמייל", true); return; }
+  $("#verifyBtn").disabled = true;
+  try { check(await S.db.auth.verifyOtp({email, token, type: "email"})); }
+  catch (e) { toast("הקוד שגוי או שפג תוקפו. נסה לשלוח קוד חדש.", true); }
+  finally { $("#verifyBtn").disabled = false; }
+};
+$("#codeInput").addEventListener("keydown", e => { if (e.key === "Enter") $("#verifyBtn").click(); });
+$("#emailInput").addEventListener("keydown", e => { if (e.key === "Enter") $("#sendCodeBtn").click(); });
+$("#logoutBtn").onclick = () => { if (confirm("להתנתק מהמכשיר הזה?")) logout(); };
 $("#refreshBtn").onclick = () => refresh(true).then(() => toast("עודכן"));
-$("#addBtn").onclick = () => openItem(null);
+$("#addBtn").onclick = () => { if (!S.actor) toast("כדאי לבחור קודם \"מי אני\", כדי שיירשם מי יצר ועדכן"); openItem(null); };
+$("#actorSel").onchange = e => { S.actor = e.target.value || null; try { S.actor ? localStorage.setItem(ACTOR_KEY, S.actor) : localStorage.removeItem(ACTOR_KEY); } catch (_) {} render(); };
+try { S.actor = localStorage.getItem(ACTOR_KEY); } catch (_) {}
 $("#search").addEventListener("input", e => { S.search = e.target.value; render(); });
 document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && S.project) refresh(true); });
-
-$("#tokenLink").href = "https://github.com/settings/tokens/new?scopes=project&description=" + encodeURIComponent("99Plus WebApp");
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.session) refresh(true); });
 
 (function start() {
-  let t = null;
-  try { t = localStorage.getItem(TOKEN_KEY); } catch (_) {}
-  if (t) { S.token = t; refresh(); } else showOnly("#loginView");
+  if (!CFG.supabaseUrl || !CFG.supabaseAnonKey || !window.supabase) {
+    showOnly("#loginView");
+    $("#notMemberNote").textContent = "האפליקציה עדיין לא מחוברת למסד הנתונים (חסר config.js).";
+    $("#notMemberNote").classList.remove("hidden");
+    $("#sendCodeBtn").disabled = true;
+    return;
+  }
+  S.db = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {
+    auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit"}
+  });
+  let booted = false;
+  S.db.auth.onAuthStateChange((event, session) => {
+    S.session = session;
+    S.me = session && session.user && session.user.email ? session.user.email.toLowerCase() : null;
+    if (session && (!booted || event === "SIGNED_IN")) { booted = true; refresh(!$("#appView").classList.contains("hidden")); }
+    if (!session) { booted = true; showOnly("#loginView"); }
+  });
 })();
 </script>
 </body>
