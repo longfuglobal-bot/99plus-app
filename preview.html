@@ -48,6 +48,1086 @@
 
   main{padding:0 0 calc(env(safe-area-inset-bottom) + 24px)}
 
+  .tabs [role=tab] .badge{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:4px;border-radius:999px;background:var(--danger);color:#fff;font-size:12px;line-height:20px}
+  .tabs [role=tab][aria-selected="true"] .badge{background:#fff;color:var(--accent)}
+  /* status jump bar (phones/tablets) */
+  .jumpbar{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 8px}
+  .jumpbar button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .board.single{gap:12px}
+  .board.single .col{flex:0 0 100%;max-width:none;scroll-snap-align:center}
+  .card .acts{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .act{border:0;border-radius:8px;padding:0 12px;min-height:var(--tap);font-weight:700;cursor:pointer;font-size:15px}
+  .act.primary{background:var(--accent);color:#fff;flex:1}
+  .act.ok{background:var(--ok);color:#fff;flex:1}
+  .act.no{background:#fff;color:var(--danger);border:2px solid var(--danger);flex:1}
+  .act.sec{background:#fff;color:var(--ink);border:1px solid var(--field)}
+  .act:disabled{opacity:.6}
+  .waiting{font-size:14px;color:var(--muted);align-self:center}
+  .card .move select{flex:0 1 150px;font-size:15px}
+  .chip.reason{background:#fff7ed;color:#9a3412;white-space:normal}
+  .qsec{margin:10px 12px 4px;font-size:15px;color:#334155;display:flex;gap:6px;align-items:center}
+  .queue{padding:0 12px 8px}
+  .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .others{margin:6px 12px 14px}
+  .others summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;font-weight:600;color:#334155}
+  .archbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 4px 8px}
+  .archbar button{border:1px solid var(--field);background:#fff;border-radius:999px;padding:0 10px;min-height:var(--tap);cursor:pointer;font-size:14px}
+  .archbar button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .stat{font-size:14px;color:var(--muted);margin:0 4px 8px}
+  .toast .tact{margin-inline-start:12px;background:#fff;color:var(--ink);border:0;border-radius:8px;padding:0 12px;min-height:36px;font-weight:700;cursor:pointer}
+  .jumpbar button{flex:0 0 auto;border:1px solid var(--field);background:var(--card);border-radius:999px;padding:0 12px;min-height:var(--tap);cursor:pointer;display:flex;align-items:center;gap:6px;font-size:14px}
+  @media (min-width:700px){ .jumpbar{display:none} }
+
+  /* Board */
+  .board{display:flex;gap:10px;overflow-x:auto;padding:6px 12px 16px;scroll-snap-type:x mandatory;scroll-padding:12px}
+  .col{flex:0 0 84%;max-width:340px;scroll-snap-align:start;background:#eef1f5;border-radius:var(--radius);padding:8px;display:flex;flex-direction:column;min-height:120px}
+  @media (min-width:700px){ .col{flex:0 0 300px} }
+  @media (min-width:1200px){ .col{flex:1 1 0;min-width:220px;max-width:none} .board{scroll-snap-type:none} }
+  .col h2{font-size:15px;margin:2px 4px 8px;display:flex;align-items:center;gap:6px}
+  .col h2 .count{color:var(--muted);font-weight:500;font-size:14px}
+  .col.drop{outline:2px dashed var(--accent);outline-offset:-2px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
+  .card{position:relative;background:var(--card);border-radius:10px;box-shadow:var(--shadow);padding:10px;margin-bottom:8px;border:1px solid transparent}
+  .card:hover{border-color:var(--field)}
+  .card .t{display:block;width:100%;text-align:start;background:none;border:0;padding:0;margin:0 0 6px;font-weight:600;font-size:16px;cursor:pointer;word-break:break-word;min-height:var(--tap)}
+  .card .t::after{content:"";position:absolute;inset:0;border-radius:10px} /* whole card opens the task */
+  .card .meta,.card .move{position:relative;z-index:1}
+  .card .meta,.mrow .meta{pointer-events:none} .card .meta a,.mrow .meta a{pointer-events:auto} /* לחיצה על אזור המידע פותחת את המשימה */
+  .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--muted)}
+  .chip{background:#f1f5f9;color:#334155;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  a.chip{color:var(--accent);text-decoration:underline;display:inline-flex;align-items:center;min-height:var(--tap)}
+  .chip.late{background:var(--late-bg);color:var(--late-ink);font-weight:600}
+  .card .move{display:flex;gap:6px;margin-top:8px}
+  .card .move select{flex:1;min-width:0;border:1px solid var(--field);border-radius:8px;padding:0 6px;min-height:var(--tap);background:#fff;font-size:16px}
+  .card .move button{border:1px solid var(--field);background:#fff;border-radius:8px;padding:0 10px;min-height:var(--tap);cursor:pointer;font-size:15px}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:14px 4px}
+  .col .add{background:#fff;border:1px dashed var(--field);border-radius:10px;min-height:var(--tap);cursor:pointer;color:#334155;margin-top:auto}
+  .noresults{margin:6px 12px;padding:12px;background:var(--card);border-radius:10px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+  /* Table */
+  .table-wrap{overflow-x:auto;padding:6px 12px 16px}
+  table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  col.c-title{width:28%} col.c-who{width:13%} col.c-status{width:15%} col.c-due{width:12%} col.c-link{width:20%} col.c-price{width:12%}
+  th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top;overflow-wrap:anywhere}
+  th{background:#f8fafc;font-weight:700;color:#334155;padding:0}
+  th button{width:100%;text-align:start;background:none;border:0;padding:8px 10px;min-height:var(--tap);font-weight:700;cursor:pointer;color:inherit}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#f8fafc}
+  td .rowopen{background:none;border:0;padding:0;text-align:start;font-weight:600;cursor:pointer;color:var(--ink);min-height:var(--tap)}
+  td.num{direction:ltr;text-align:left;white-space:nowrap}
+  @media (max-width:760px){ .table-wrap table{display:none} .table-wrap .mlist{display:block} }
+  @media (min-width:761px){ .table-wrap .mlist{display:none} }
+  .mrow{position:relative;background:var(--card);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px;margin-bottom:8px}
+  .mrow .t{display:block;width:100%;min-height:var(--tap);text-align:start;background:none;border:0;padding:0;margin:0 0 6px;font-weight:600;font-size:16px;cursor:pointer;word-break:break-word}
+  .mrow .t::after{content:"";position:absolute;inset:0}
+  .mrow .meta{position:relative;z-index:1}
+
+  /* Team */
+  .panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin:6px 12px 14px;padding:14px}
+  .panel h2{font-size:16px;margin:0 0 10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row > input,.row > select{flex:1;min-width:140px;border:1px solid var(--field);border-radius:10px;padding:0 12px;min-height:var(--tap);background:#fff}
+  .people{list-style:none;padding:0;margin:10px 0 0}
+  .people li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .people .who{flex:1;min-width:0}
+  .people .who small{display:block;color:var(--muted)}
+  .note{font-size:14px;color:var(--muted);margin-top:8px}
+
+  /* Dialog */
+  dialog{border:0;border-radius:16px;padding:0;width:min(560px,96vw);max-height:92vh;max-height:92dvh;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(15,23,42,.45)}
+  #itemForm{display:flex;flex-direction:column;max-height:inherit}
+  .dlg-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);background:#fff}
+  .dlg-head h2{margin:0;font-size:17px}
+  .dlg-body{padding:14px 16px;display:grid;gap:12px;overflow:auto;flex:1}
+  .dlg-foot{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:#fff}
+  .dlg-err{margin:0;padding:8px 10px;border-radius:8px;background:var(--late-bg);color:var(--late-ink);font-size:14px}
+  label.f,fieldset.f{display:grid;gap:5px;font-size:14px;font-weight:600;border:0;padding:0;margin:0}
+  fieldset.f legend{padding:0;margin-bottom:5px}
+  label.f input,label.f select,label.f textarea{font-weight:400;border:1px solid var(--field);border-radius:10px;padding:0 12px;min-height:var(--tap);background:#fff;width:100%}
+  label.f textarea{min-height:80px;padding:8px 12px;resize:vertical}
+  .withlink{display:flex;gap:8px;align-items:center}
+  .withlink input{flex:1}
+  .withlink a{white-space:nowrap;font-weight:400;min-height:var(--tap);display:inline-flex;align-items:center}
+  .ltr{direction:ltr;text-align:left}
+  .hint{font-weight:400;color:var(--muted);font-size:13px}
+  .assignees{display:flex;flex-wrap:wrap;gap:6px}
+  .assignees label{display:flex;align-items:center;gap:8px;border:1px solid var(--field);border-radius:999px;padding:0 12px 0 8px;min-height:var(--tap);font-size:15px;cursor:pointer;font-weight:400}
+  .assignees input{width:20px;height:20px}
+
+  /* Login */
+  .login{max-width:520px;margin:28px auto;padding:0 14px}
+  .login .panel{margin:0;padding:18px}
+  .form-err{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:var(--late-bg);color:var(--late-ink);font-size:14px}
+
+  .toast{position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;background:var(--ink);color:#fff;border-radius:12px;padding:11px 14px;box-shadow:var(--shadow);font-size:15px;max-width:560px;margin:auto}
+  .toast.err{background:var(--danger)}
+  .loading{padding:40px 12px;text-align:center;color:var(--muted)}
+  .loadfail{margin:12px;padding:14px;background:var(--card);border-radius:12px;box-shadow:var(--shadow)}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar">
+  <header>
+    <h1 id="appTitle">99Plus — ניהול עבודה</h1>
+    <button class="icon-btn hidden" id="refreshBtn" type="button">רענון</button>
+    <button class="icon-btn hidden" id="logoutBtn" type="button">התנתקות</button>
+  </header>
+  <nav class="tabs hidden" id="tabsNav" aria-label="מסכים">
+    <div class="tablist" role="tablist">
+      <button role="tab" id="tab-queue" data-tab="queue" aria-controls="panel-queue" aria-selected="true">התור שלי<span class="badge hidden" id="queueBadge"></span></button>
+      <button role="tab" id="tab-board" data-tab="board" aria-controls="panel-board" aria-selected="false" tabindex="-1">לוח</button>
+      <button role="tab" id="tab-table" data-tab="table" aria-controls="panel-table" aria-selected="false" tabindex="-1">טבלה</button>
+      <button role="tab" id="tab-team" data-tab="team" aria-controls="panel-team" aria-selected="false" tabindex="-1">שותפים</button>
+    </div>
+  </nav>
+</div>
+
+<!-- Login -->
+<section class="login hidden" id="loginView" aria-labelledby="loginTitle">
+  <div class="panel">
+    <h2 id="loginTitle">כניסה לאפליקציה</h2>
+    <p>הכניסה מיועדת לחשבון הצוות בלבד.</p>
+    <form id="pwForm" autocomplete="on" novalidate>
+      <label class="f">אימייל
+        <input id="emailInput" name="email" class="ltr" type="email" inputmode="email" autocomplete="username" spellcheck="false" placeholder="name@example.com" aria-describedby="loginErr">
+      </label>
+      <label class="f" style="margin-top:10px">סיסמה
+        <input id="passwordInput" name="password" class="ltr" type="password" autocomplete="current-password" aria-describedby="loginErr">
+      </label>
+      <p class="form-err hidden" id="loginErr" role="alert"></p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="pwLoginBtn" type="submit">כניסה</button>
+        <button class="btn secondary" id="sendCodeBtn" type="button">שליחת קישור למייל במקום</button>
+      </div>
+    </form>
+    <div id="codeStep" class="hidden" style="margin-top:14px">
+      <p class="note" style="margin-top:0">פתח את המייל ולחץ על הקישור, באותו מכשיר ובאותו דפדפן. אם קיבלת במייל קוד, אפשר להזין אותו כאן:</p>
+      <label class="f">קוד מהמייל (לא חובה)
+        <input id="codeInput" class="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+      </label>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="verifyBtn" type="button">כניסה</button>
+      </div>
+    </div>
+    <p class="note hidden" id="notMemberNote" role="status"></p>
+  </div>
+</section>
+
+<!-- App -->
+<section id="appView" class="hidden">
+  <div class="toolbar" id="itemsToolbar">
+    <label class="sr-only" for="search">חיפוש משימות</label>
+    <input type="search" id="search" placeholder="חיפוש לפי כותרת או קישור…" dir="auto">
+    <label class="sr-only" for="assigneeFilter">סינון לפי אחראי</label>
+    <select id="assigneeFilter" data-filter="assignee"></select>
+    <label class="sr-only" for="actorSel">מי עובד במכשיר הזה</label>
+    <select id="actorSel"></select>
+    <button class="btn" id="addBtn" type="button">+ משימה</button>
+  </div>
+  <p class="actor-warn hidden" id="actorWarn">בחר "מי אני" בסרגל למעלה, כדי שיירשם מי יצר ומי עדכן כל משימה.</p>
+  <details class="rule" id="ruleBox"><summary>כלל העבודה</summary><p id="ruleText"></p></details>
+
+  <main>
+    <div id="panel-queue" role="tabpanel" aria-labelledby="tab-queue"><div id="queueView"></div></div>
+    <div id="panel-board" role="tabpanel" aria-labelledby="tab-board" class="hidden">
+      <div class="jumpbar" id="jumpbar" role="group" aria-label="בחירת שלב"></div>
+      <div id="noResultsBoard" class="noresults hidden" role="status"></div>
+      <div id="boardView" class="board"></div>
+    </div>
+    <div id="panel-table" role="tabpanel" aria-labelledby="tab-table" class="hidden">
+      <div id="noResultsTable" class="noresults hidden" role="status"></div>
+      <div id="tableView" class="table-wrap"></div>
+    </div>
+    <div id="panel-team" role="tabpanel" aria-labelledby="tab-team" class="hidden"><div id="teamView"></div></div>
+  </main>
+</section>
+
+<div class="loading hidden" id="loadingView" role="status">טוען…</div>
+<div class="loadfail hidden" id="loadFailView" role="alert">
+  <p id="loadFailText" style="margin-top:0">לא ניתן לטעון את הנתונים כרגע.</p>
+  <button class="btn" id="retryBtn" type="button" data-retry>נסה שוב</button>
+</div>
+
+<!-- Item dialog -->
+<dialog id="itemDlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="itemForm" novalidate>
+    <div class="dlg-head">
+      <h2 id="dlgTitle">משימה חדשה</h2>
+      <button type="button" class="btn secondary" id="dlgClose">סגירה</button>
+    </div>
+    <div class="dlg-body">
+      <p class="dlg-err hidden" id="dlgErr" role="alert"></p>
+      <label class="f">כותרת *
+        <input id="fTitle" required maxlength="256" dir="auto" autocomplete="off">
+      </label>
+      <label class="f">סטטוס
+        <select id="fStatus"></select>
+      </label>
+      <fieldset class="f">
+        <legend>אחראי</legend>
+        <div class="assignees" id="fAssignees"></div>
+      </fieldset>
+      <label class="f">תאריך יעד
+        <input id="fDue" type="date">
+      </label>
+      <div class="f" style="display:grid;gap:5px;font-size:14px;font-weight:600">
+        <label for="fLink">קישור למוצר אצל הספק <span class="hint">לא חובה</span></label>
+        <div class="withlink">
+          <input id="fLink" class="ltr" type="url" inputmode="url" placeholder="https://" style="border:1px solid var(--field);border-radius:10px;padding:0 12px;min-height:var(--tap);font-weight:400">
+          <a id="fLinkOpen" class="hidden" target="_blank" rel="noopener noreferrer">פתיחה ↗<span class="sr-only"> (הקישור לספק, לשונית חדשה)</span></a>
+        </div>
+      </div>
+      <label class="f">מחיר ספק ביואן <span class="hint">לא חובה</span>
+        <input id="fPrice" class="ltr" type="number" inputmode="decimal" step="0.01" min="0" max="9999999999">
+      </label>
+      <label class="f hidden" id="fReasonWrap">סיבת דחייה / החזרה
+        <textarea id="fReason" dir="auto" maxlength="500" style="min-height:60px"></textarea>
+      </label>
+      <label class="f">הערות
+        <textarea id="fBody" dir="auto" maxlength="5000"></textarea>
+      </label>
+      <p class="hint" id="fMeta"></p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn danger hidden" id="dlgDelete">מחיקה</button>
+      <span style="flex:1"></span>
+      <button type="submit" class="btn" id="dlgSave">שמירה</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="rejectDlg" aria-labelledby="rejTitle">
+  <form method="dialog" id="rejectForm">
+    <div class="dlg-head"><h2 id="rejTitle">דחייה</h2><button type="button" class="btn secondary" id="rejCancel">ביטול</button></div>
+    <div class="dlg-body">
+      <p id="rejItem" style="margin:0;font-weight:600" dir="auto"></p>
+      <label class="f">סיבה <span class="hint">לא חובה, עוזר לא לבדוק את אותו מוצר שוב</span>
+        <textarea id="rejReason" dir="auto" maxlength="500" style="min-height:70px"></textarea>
+      </label>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn secondary" id="rejBack">החזרה לבדיקה</button>
+      <button type="button" class="btn danger" id="rejFinal">נדחה סופית</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="errorRegion" role="alert" aria-live="assertive"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+/* ================== הגדרות ==================
+   כתובת הפרויקט והמפתח הציבורי (publishable) נטענים מ־config.js.
+   המפתח הציבורי בטוח לדפדפן: ההרשאות נאכפות במסד הנתונים עם RLS.
+   מפתח service_role לעולם לא נכנס לקוד או לדפדפן. */
+const CFG = window.APP_CONFIG || {};
+const RULE = 'מי שבודק מוצר לוחץ "שלח לאישור". השותף השני מאשר או דוחה ישר מהכרטיס. אחרי העלאה לוחצים "סמן כהועלה", והמשימה עוברת לארכיון. כל אחד רואה ב"התור שלי" רק את מה שמחכה לו.';
+const ACTOR_KEY = "99plus.actor";
+
+/* ================== מצב ================== */
+const S = {
+  db: null, session: null, me: null,
+  statusOptions: [], items: [], team: [], workers: [], actor: null,
+  tab: "queue", seg: null, archFilter: "all", search: "", assignee: "", sort: {key: null, dir: 1},
+  editing: null, saving: false, dirty: false, loadSeq: 0, busy: new Set(), returnFocus: null
+};
+
+/* ================== עזרי DOM ================== */
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+};
+let toastTimer;
+function toast(msg, isErr = false, action = null) {
+  const t = $("#toast");
+  t.replaceChildren(el("span", {}, msg));
+  if (action) t.append(el("button", {type: "button", class: "tact", onclick: () => { t.classList.add("hidden"); action.fn(); }}, action.label));
+  t.classList.toggle("err", isErr); t.classList.remove("hidden");
+  if (isErr) { $("#errorRegion").textContent = ""; setTimeout(() => { $("#errorRegion").textContent = msg; }, 50); }
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), isErr ? 7000 : action ? 6000 : 3000);
+}
+const COLORS = {GRAY:"#94a3b8",BLUE:"#3b82f6",GREEN:"#22c55e",YELLOW:"#eab308",ORANGE:"#f97316",RED:"#ef4444",PINK:"#ec4899",PURPLE:"#a855f7"};
+const fmtDate = d => { if (!d) return ""; const [y,m,dd] = d.split("-"); return `${dd}/${m}/${y}`; };
+const fmtDateTime = d => d ? new Date(d).toLocaleString("he-IL", {dateStyle: "short", timeStyle: "short"}) : "";
+const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fmtPrice = n => n == null ? "" : "¥" + Number(n).toLocaleString("he-IL", {maximumFractionDigits: 2});
+const nameOf = id => { const w = S.workers.find(x => x.id === id); return w ? w.name : ""; };
+const isEmail = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+
+/* ================== שכבת נתונים (Supabase) ================== */
+function check({data, error}) { if (error) throw error; return data; }
+class ConflictError extends Error {}
+
+async function loadAll() {
+  const seq = ++S.loadSeq;
+  const [statuses, tasks, team, workers] = await Promise.all([
+    S.db.from("task_statuses").select("*").order("position"),
+    S.db.from("tasks").select("*, task_assignees(worker_id)").order("created_at"),
+    S.db.from("team_members").select("email,display_name,role").order("added_at"),
+    S.db.from("workers").select("id,name,active").order("created_at")
+  ]);
+  if (seq !== S.loadSeq) return false; // תשובה ישנה — התעלם
+  S.workers = check(workers);
+  S.statusOptions = check(statuses).map(s => ({id: s.code, name: s.label, color: s.color, final: !!s.is_final}));
+  S.team = check(team);
+  S.items = check(tasks).map(t => ({
+    id: t.id, title: t.title, body: t.body || "", status: t.status,
+    due: t.due_date, link: t.supplier_url,
+    price: t.supplier_price_cny == null ? null : Number(t.supplier_price_cny),
+    assignees: (t.task_assignees || []).map(a => a.worker_id),
+    createdBy: t.created_by_name || "", updatedBy: t.updated_by_name || "", createdAt: t.created_at, updatedAt: t.updated_at,
+    submittedBy: t.submitted_by_name || "", reason: t.reject_reason || ""
+  }));
+  return true;
+}
+
+function actorPatch() { return S.actor ? {updated_by_name: S.actor} : {}; }
+
+const FIELD = {submitted_by_name: "submittedBy", reject_reason: "reason"};
+async function moveStatus(item, code, extra = {}, opts = {}) {
+  if (S.busy.has(item.id) || (item.status === code && !Object.keys(extra).length)) return;
+  const prev = {status: item.status, submitted_by_name: item.submittedBy || null, reject_reason: item.reason || null};
+  const apply = (st, ex) => { item.status = st; for (const [k, v] of Object.entries(ex)) item[FIELD[k]] = v || ""; };
+  S.busy.add(item.id); apply(code, extra); render(); focusItem(item.id, "select");
+  try {
+    const res = check(await S.db.from("tasks").update({status: code, ...extra, ...actorPatch()})
+      .eq("id", item.id).eq("updated_at", item.updatedAt).select("id,updated_at"));
+    if (!res.length) throw new ConflictError("המשימה שונתה או נמחקה במכשיר אחר. הנתונים רועננו — נסה שוב.");
+    item.updatedAt = res[0].updated_at;
+    const name = (statusById(code) || {}).name || code;
+    if (opts.silent) toast("השינוי בוטל");
+    else toast(`"${item.title}" ← ${name}`, false, {label: "ביטול", fn: () => moveStatus(item, prev.status, {submitted_by_name: prev.submitted_by_name, reject_reason: prev.reject_reason}, {silent: true})});
+  } catch (e) {
+    apply(prev.status, {submitted_by_name: prev.submitted_by_name, reject_reason: prev.reject_reason}); handleErr(e);
+    if (e instanceof ConflictError) await refresh(true);
+  } finally { S.busy.delete(item.id); render(); focusItem(item.id, "select"); }
+}
+
+async function saveItem(data) {
+  const row = {
+    title: data.title, body: data.body || "", status: data.status || null,
+    due_date: data.due || null, supplier_url: data.link || null,
+    supplier_price_cny: data.price === "" || data.price == null ? null : Number(data.price),
+    reject_reason: data.reason ? data.reason : null,
+    ...actorPatch()
+  };
+  if (data.status === "approval" && (!S.editing || S.editing.status !== "approval") && S.actor) row.submitted_by_name = S.actor;
+  let id;
+  if (!S.editing) {
+    const ins = check(await S.db.from("tasks").insert({...row, ...(S.actor ? {created_by_name: S.actor} : {})}).select("id,updated_at").single());
+    id = ins.id;
+    // מכאן והלאה זו עריכה: שמירה חוזרת אחרי כשל בשיוך לא תיצור כפילות
+    S.editing = {id, assignees: [], updatedAt: ins.updated_at, title: data.title, isNewDraft: true};
+  } else {
+    id = S.editing.id;
+    const res = check(await S.db.from("tasks").update(row).eq("id", id).eq("updated_at", S.editing.updatedAt).select("id,updated_at"));
+    if (!res.length) throw new ConflictError("המשימה עודכנה במכשיר אחר בזמן שערכת אותה. הנתונים העדכניים נטענו — בדוק ושמור שוב.");
+    S.editing.updatedAt = res[0].updated_at;
+  }
+  const before = new Set(S.editing.assignees || []);
+  const after = new Set(data.assignees);
+  const add = [...after].filter(e => !before.has(e)).map(e => ({task_id: id, worker_id: e}));
+  const del = [...before].filter(e => !after.has(e));
+  if (add.length) { check(await S.db.from("task_assignees").upsert(add, {onConflict: "task_id,worker_id", ignoreDuplicates: true})); S.editing.assignees = [...after]; }
+  if (del.length) { check(await S.db.from("task_assignees").delete().eq("task_id", id).in("worker_id", del)); S.editing.assignees = [...after]; }
+  return id;
+}
+
+async function deleteItem(it) {
+  const res = check(await S.db.from("tasks").delete().eq("id", it.id).select("id"));
+  if (!res.length) throw new ConflictError("המשימה כבר נמחקה או שאין הרשאה למחוק אותה.");
+}
+
+function handleErr(e, where) {
+  console.warn(e);
+  let m = (e && (e.message || e.error_description)) || "שגיאה לא ידועה";
+  const code = e && e.code;
+  if (e instanceof ConflictError) {/* הודעה מוכנה */}
+  else if (/rate limit/i.test(m)) m = "נשלחו יותר מדי מיילי כניסה בשעה האחרונה. נסה שוב מאוחר יותר, או היכנס עם סיסמה.";
+  else if (/JWT|refresh token|session/i.test(m)) { m = "פג תוקף ההתחברות. התחבר מחדש."; logout(true); }
+  else if (code === "42501" || /row-level security|permission denied|insufficient/i.test(m)) m = "אין לחשבון הזה הרשאה לבצע את הפעולה.";
+  else if (code === "23505") m = "כבר קיים פריט עם אותו ערך (למשל שם זהה).";
+  else if (code === "23514" || code === "22P02" || code === "22003") m = "אחד הערכים לא תקין (למשל קישור, מחיר או שם ארוך מדי).";
+  else if (/Failed to fetch|NetworkError|Load failed|503|unavailable/i.test(m) || code === "503") m = "אין חיבור לשרת כרגע. השינוי לא נשמר — נסה שוב.";
+  if (where === "dialog") { const d = $("#dlgErr"); d.textContent = m; d.classList.remove("hidden"); }
+  toast(m, true);
+  return m;
+}
+
+/* ================== תצוגה ================== */
+function statusById(id) { return S.statusOptions.find(o => o.id === id) || null; }
+function filtered() {
+  const q = S.search.trim().toLowerCase();
+  return S.items.filter(it => {
+    if (q && !(it.title + " " + (it.link || "") + " " + (it.body || "")).toLowerCase().includes(q)) return false;
+    if (S.assignee === "__none") return it.assignees.length === 0;
+    if (S.assignee && !it.assignees.includes(S.assignee)) return false;
+    return true;
+  });
+}
+function isDone(it) { const o = statusById(it.status); return !!(o && o.final); }
+const activeStatuses = () => S.statusOptions.filter(o => !o.final);
+const finalStatuses = () => S.statusOptions.filter(o => o.final);
+const myWorker = () => S.workers.find(w => w.name === S.actor) || null;
+function othersOf(name) { return S.workers.filter(w => w.active && w.name !== name).map(w => w.name); }
+function waitingFor(it) { // מי צריך לפעול עכשיו
+  if (isDone(it)) return null;
+  if (it.status === "approval") return it.submittedBy ? othersOf(it.submittedBy) : S.workers.filter(w => w.active).map(w => w.name);
+  return it.assignees.length ? it.assignees.map(nameOf) : S.workers.filter(w => w.active).map(w => w.name);
+}
+function isMine(it) { const w = waitingFor(it); return !!(w && S.actor && w.includes(S.actor)); }
+function metaChips(it) {
+  const chips = [];
+  if (it.due) {
+    const late = it.due < todayISO() && !isDone(it);
+    chips.push(el("span", {class: "chip" + (late ? " late" : "")}, (late ? "באיחור · " : "") + "יעד " + fmtDate(it.due)));
+  }
+  if (it.price != null) chips.push(el("span", {class: "chip", dir: "ltr"}, fmtPrice(it.price)));
+  if (it.assignees.length) chips.push(el("span", {class: "chip"}, it.assignees.map(nameOf).join(", ")));
+  if (it.reason && (it.status === "rejected" || it.status === "review")) chips.push(el("span", {class: "chip reason"}, (it.status === "rejected" ? "סיבה: " : "הוחזר: ") + it.reason));
+  if (it.link) chips.push(el("a", {class: "chip", href: it.link, target: "_blank", rel: "noopener noreferrer"}, "קישור לספק ↗", el("span", {class: "sr-only"}, ` של ${it.title} (לשונית חדשה)`)));
+  return chips;
+}
+function noResults(boxId, count) {
+  const box = $(boxId); const has = (S.search.trim() || S.assignee) && count === 0 && S.items.length > 0;
+  box.classList.toggle("hidden", !has); box.replaceChildren();
+  if (has) box.append(el("span", {}, "לא נמצאו משימות שמתאימות לסינון."),
+    el("button", {class: "btn secondary", type: "button", onclick: () => { S.search = ""; S.assignee = ""; $("#search").value = ""; $("#assigneeFilter").value = ""; render(); $("#search").focus(); }}, "ניקוי הסינון"));
+}
+
+function render() {
+  $("#ruleText").textContent = RULE;
+  for (const b of document.querySelectorAll(".tabs [role=tab]")) {
+    const sel = b.dataset.tab === S.tab; b.setAttribute("aria-selected", String(sel)); b.tabIndex = sel ? 0 : -1;
+  }
+  $("#panel-queue").classList.toggle("hidden", S.tab !== "queue");
+  $("#panel-board").classList.toggle("hidden", S.tab !== "board");
+  $("#panel-table").classList.toggle("hidden", S.tab !== "table");
+  $("#panel-team").classList.toggle("hidden", S.tab !== "team");
+  $("#itemsToolbar").classList.toggle("hidden", S.tab === "team");
+  $("#ruleBox").classList.toggle("hidden", S.tab === "team");
+  renderFilters();
+  $("#actorWarn").classList.toggle("hidden", !!S.actor || S.tab === "team" || S.tab === "queue" || !S.workers.some(w => w.active));
+  const qn = S.actor ? S.items.filter(isMine).length : 0;
+  const b = $("#queueBadge"); b.textContent = qn; b.classList.toggle("hidden", !qn);
+  for (const [tab, id] of [["queue", "#queueView"], ["board", "#boardView"], ["table", "#tableView"], ["team", "#teamView"]]) if (S.tab !== tab) $(id).replaceChildren();
+  if (S.tab === "queue") renderQueue();
+  else if (S.tab === "board") renderBoard();
+  else if (S.tab === "table") renderTable();
+  else renderTeam();
+}
+
+function renderFilters() {
+  const active = S.workers.filter(w => w.active);
+  if (S.actor && !active.some(w => w.name === S.actor)) S.actor = null;
+  const a = $("#actorSel");
+  a.replaceChildren(el("option", {value: ""}, "מי אני?"), ...active.map(w => el("option", {value: w.name, selected: w.name === S.actor}, "אני: " + w.name)));
+  a.value = S.actor || "";
+  const f = $("#assigneeFilter");
+  if (S.assignee && S.assignee !== "__none" && !S.workers.some(w => w.id === S.assignee)) S.assignee = "";
+  f.replaceChildren(el("option", {value: ""}, "כל האחראים"), ...S.workers.map(w => el("option", {value: w.id}, "של " + w.name)), el("option", {value: "__none"}, "ללא אחראי"));
+  f.value = S.assignee;
+}
+
+const isPhone = () => window.matchMedia("(max-width: 699px)").matches;
+
+function renderQueue() {
+  const root = $("#queueView"); root.replaceChildren();
+  const active = S.workers.filter(w => w.active);
+  if (!S.actor && active.length) {
+    root.append(el("section", {class: "panel"}, el("h2", {}, "מי אתה?"),
+      el("p", {class: "note", style: "margin-top:0"}, "בחר פעם אחת במכשיר הזה, כדי לראות רק את מה שמחכה לך."),
+      el("div", {class: "pick"}, active.map(w => el("button", {class: "btn", type: "button", "data-actor": w.name, onclick: () => setActor(w.name)}, w.name)))));
+    return;
+  }
+  const items = filtered().filter(it => !isDone(it));
+  const mine = items.filter(isMine).sort((a, b) => (a.updatedAt || "") < (b.updatedAt || "") ? -1 : 1);
+  noResults("#noResultsBoard", 0);
+  if (!mine.length) {
+    root.append(el("div", {class: "panel", role: "status"}, el("h2", {}, "אין כרגע משימות שמחכות לך"),
+      el("p", {class: "note", style: "margin-top:0"}, (S.search || S.assignee) ? "ייתכן שהסינון מסתיר משימות." : "אפשר להוסיף מוצר חדש לבדיקה."),
+      el("div", {class: "row"}, el("button", {class: "btn", type: "button", onclick: ev => openItem(null, null, ev.currentTarget)}, "+ משימה"))));
+  } else {
+    for (const opt of activeStatuses()) {
+      const list = mine.filter(it => it.status === opt.id);
+      if (!list.length) continue;
+      root.append(el("h2", {class: "qsec"}, el("span", {class: "dot", style: `background:${COLORS[opt.color] || COLORS.GRAY}`}), `${opt.name} (${list.length})`));
+      root.append(el("div", {class: "queue"}, list.map(cardEl)));
+    }
+  }
+  const rest = items.filter(it => !isMine(it));
+  if (rest.length) {
+    const d = el("details", {class: "others"}, el("summary", {}, `ממתין לאחרים (${rest.length})`));
+    d.append(el("div", {class: "queue"}, rest.map(cardEl)));
+    root.append(d);
+  }
+}
+
+function renderBoard() {
+  const root = $("#boardView"); root.replaceChildren();
+  const jb = $("#jumpbar"); jb.replaceChildren();
+  const items = filtered();
+  noResults("#noResultsBoard", items.length);
+  const cols = [...activeStatuses(), {id: "__archive", name: "ארכיון", color: "GRAY"}];
+  const orphan = items.filter(it => !statusById(it.status));
+  if (orphan.length) cols.splice(cols.length - 1, 0, {id: null, name: "ללא סטטוס", color: "GRAY"});
+  const listOf = opt => opt.id === "__archive" ? items.filter(isDone) : opt.id === null ? orphan : items.filter(it => it.status === opt.id);
+  if (!cols.some(c => c.id === S.seg)) S.seg = cols[0].id;
+  const phone = isPhone();
+  root.classList.toggle("single", phone);
+  for (const opt of cols) {
+    const list = listOf(opt);
+    const colId = "col-" + (opt.id || "none");
+    jb.append(el("button", {type: "button", "data-jump-status": opt.id || "none", "aria-pressed": String(S.seg === opt.id), onclick: () => {
+      S.seg = opt.id; markSeg(); const c = document.getElementById(colId);
+      c.scrollIntoView({behavior: "smooth", inline: "center", block: "nearest"}); c.querySelector("h2").focus({preventScroll: true});
+    }}, el("span", {class: "dot", style: `background:${COLORS[opt.color] || COLORS.GRAY}`}), `${opt.name} (${list.length})`));
+    const col = el("section", {class: "col", id: colId, "data-status": opt.id || "", "aria-labelledby": colId + "-h"},
+      el("h2", {id: colId + "-h", tabindex: "-1"}, el("span", {class: "dot", style: `background:${COLORS[opt.color] || COLORS.GRAY}`}), opt.name, el("span", {class: "count"}, `(${list.length})`)));
+    if (opt.id === "__archive") {
+      const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
+      const up = list.filter(it => it.status === "live" && it.updatedAt >= weekAgo).length;
+      col.append(el("p", {class: "stat"}, `הועלו לאתר ב־7 הימים האחרונים: ${up}`));
+      col.append(el("div", {class: "archbar", role: "group", "aria-label": "סינון ארכיון"},
+        [{id: "all", name: "הכול"}, ...finalStatuses()].map(f => el("button", {type: "button", "aria-pressed": String(S.archFilter === f.id), onclick: () => { S.archFilter = f.id; renderBoard(); }}, f.name))));
+      const shown = S.archFilter === "all" ? list : list.filter(it => it.status === S.archFilter);
+      if (!shown.length) col.append(el("div", {class: "empty"}, "אין משימות בארכיון"));
+      for (const it of [...shown].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))) col.append(cardEl(it));
+      root.append(col); continue;
+    }
+    col.addEventListener("dragover", e => { e.preventDefault(); col.classList.add("drop"); });
+    col.addEventListener("dragleave", () => col.classList.remove("drop"));
+    col.addEventListener("drop", e => {
+      e.preventDefault(); col.classList.remove("drop");
+      const it = S.items.find(x => x.id === e.dataTransfer.getData("text/plain"));
+      if (it && opt.id && it.status !== opt.id) moveStatus(it, opt.id, opt.id === "approval" && S.actor ? {submitted_by_name: S.actor} : {});
+    });
+    if (!list.length) col.append(el("div", {class: "empty"}, "אין משימות בשלב הזה"));
+    for (const it of list) col.append(cardEl(it));
+    if (opt.id) col.append(el("button", {class: "add", type: "button", onclick: ev => openItem(null, opt.id, ev.currentTarget)}, `+ הוספה ל"${opt.name}"`));
+    root.append(col);
+  }
+  if (phone) { const c = document.getElementById("col-" + (S.seg || "none")); if (c) { const y = window.scrollY; c.scrollIntoView({behavior: "instant", inline: "center", block: "nearest"}); window.scrollTo(0, y); } }
+}
+
+function markSeg() { for (const b of document.querySelectorAll("#jumpbar [data-jump-status]")) b.setAttribute("aria-pressed", String(b.dataset.jumpStatus === (S.seg || "none"))); }
+let segTimer;
+$("#boardView").addEventListener("scroll", () => {
+  if (!isPhone()) return;
+  clearTimeout(segTimer); segTimer = setTimeout(() => {
+    const root = $("#boardView"), mid = root.getBoundingClientRect().left + root.clientWidth / 2;
+    let best = null, d = Infinity;
+    for (const c of root.querySelectorAll(".col")) { const r = c.getBoundingClientRect(); const dd = Math.abs(r.left + r.width / 2 - mid); if (dd < d) { d = dd; best = c; } }
+    if (best) { const id = best.id.slice(4); S.seg = id === "none" ? null : id; markSeg(); }
+  }, 80);
+}, {passive: true});
+
+function actionsFor(it) {
+  const busy = S.busy.has(it.id);
+  const b = (label, cls, fn, role) => el("button", {type: "button", class: "act " + cls, disabled: busy, "data-role": role, onclick: fn}, label, el("span", {class: "sr-only"}, ` — ${it.title}`));
+  switch (it.status) {
+    case "review": return [b("שלח לאישור", "primary", () => moveStatus(it, "approval", {submitted_by_name: S.actor || null, reject_reason: null}), "next")];
+    case "approval":
+      if (S.actor && it.submittedBy === S.actor) { const o = othersOf(S.actor); return [el("span", {class: "waiting"}, `ממתין לאישור של ${o.length ? o.join(" / ") : "השותף"}`)]; }
+      return [b("✓ אשר", "ok", () => moveStatus(it, "upload", {reject_reason: null}), "next"), b("✗ דחה", "no", () => openReject(it), "reject")];
+    case "upload": return [b("סמן כהועלה", "primary", () => moveStatus(it, "live"), "next")];
+    case "live": case "rejected": return [b("החזרה לבדיקה", "sec", () => moveStatus(it, "review"), "next")];
+    default: return [];
+  }
+}
+
+function cardEl(it) {
+  const busy = S.busy.has(it.id);
+  const sel = el("select", {"aria-label": `שינוי שלב: ${it.title}`, disabled: busy, "data-role": "select",
+    onchange: e => { const v = e.target.value; if (v) moveStatus(it, v, v === "approval" && S.actor ? {submitted_by_name: S.actor} : {}); }},
+    statusById(it.status) ? null : el("option", {value: ""}, "בחר שלב"),
+    S.statusOptions.map(o => el("option", {value: o.id, selected: o.id === it.status}, o.name)));
+  const card = el("article", {class: "card", draggable: "true", "data-id": it.id},
+    el("button", {type: "button", class: "t", dir: "auto", "data-role": "open", onclick: ev => openItem(it, null, ev.currentTarget)}, it.title),
+    el("div", {class: "meta"}, metaChips(it)),
+    el("div", {class: "acts"}, actionsFor(it)),
+    el("div", {class: "move"}, sel));
+  card.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", it.id));
+  return card;
+}
+
+function openReject(it) {
+  S.rejecting = it; S.returnEl = document.activeElement;
+  $("#rejItem").textContent = it.title; $("#rejReason").value = "";
+  $("#rejectDlg").showModal(); $("#rejReason").focus();
+}
+function closeReject() { $("#rejectDlg").close(); }
+$("#rejCancel").onclick = closeReject;
+$("#rejBack").onclick = () => { const it = S.rejecting; const r = $("#rejReason").value.trim(); closeReject(); moveStatus(it, "review", {reject_reason: r || null}); };
+$("#rejFinal").onclick = () => { const it = S.rejecting; const r = $("#rejReason").value.trim(); closeReject(); moveStatus(it, "rejected", {reject_reason: r || null}); };
+$("#rejectDlg").addEventListener("close", () => { if (S.rejecting) focusItem(S.rejecting.id, "open"); });
+
+function setActor(name) {
+  S.actor = name || null;
+  try { S.actor ? localStorage.setItem(ACTOR_KEY, S.actor) : localStorage.removeItem(ACTOR_KEY); } catch (_) {}
+  render();
+}
+
+function focusItem(id, role) {
+  requestAnimationFrame(() => {
+    const c = document.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if (!c) return;
+    const t = c.querySelector(`[data-role="${role}"]`) || c.querySelector('[data-role="open"]');
+    if (t && document.activeElement !== t && (!document.activeElement || document.activeElement === document.body || c.contains(document.activeElement) || role)) t.focus({preventScroll: false});
+  });
+}
+
+const COLS = [
+  {key: "title", label: "כותרת", cls: "c-title"},
+  {key: "assignees", label: "אחראי", cls: "c-who"},
+  {key: "status", label: "סטטוס", cls: "c-status"},
+  {key: "due", label: "תאריך יעד", cls: "c-due"},
+  {key: "link", label: "קישור לספק", cls: "c-link"},
+  {key: "price", label: "מחיר (יואן)", cls: "c-price"}
+];
+function sortVal(it, k) {
+  if (k === "status") { const i = S.statusOptions.findIndex(o => o.id === it.status); return i < 0 ? 99 : i; }
+  if (k === "assignees") return it.assignees.map(nameOf).join(",");
+  if (k === "price") return it.price == null ? Infinity : it.price;
+  return it[k] || "￿";
+}
+function renderTable() {
+  const root = $("#tableView"); root.replaceChildren();
+  let items = [...filtered()];
+  noResults("#noResultsTable", items.length);
+  if (S.sort.key) items.sort((a, b) => { const x = sortVal(a, S.sort.key), y = sortVal(b, S.sort.key); return (x > y ? 1 : x < y ? -1 : 0) * S.sort.dir; });
+  const colgroup = el("colgroup", {}, COLS.map(c => el("col", {class: c.cls})));
+  const thead = el("thead", {}, el("tr", {}, COLS.map(c => el("th", {scope: "col", "aria-sort": S.sort.key === c.key ? (S.sort.dir > 0 ? "ascending" : "descending") : "none"},
+    el("button", {type: "button", onclick: () => { S.sort = {key: c.key, dir: S.sort.key === c.key ? -S.sort.dir : 1}; renderTable(); document.querySelector(`th[aria-sort]:nth-child(${COLS.indexOf(c) + 1}) button`).focus(); }},
+      c.label, S.sort.key === c.key ? (S.sort.dir > 0 ? " ▲" : " ▼") : "")))));
+  const tbody = el("tbody", {}, items.map(it => {
+    const o = statusById(it.status);
+    const late = it.due && it.due < todayISO() && !isDone(it);
+    return el("tr", {"data-id": it.id},
+      el("td", {}, el("button", {type: "button", class: "rowopen", dir: "auto", "data-role": "open", onclick: ev => openItem(it, null, ev.currentTarget)}, it.title)),
+      el("td", {}, it.assignees.map(nameOf).join(", ")),
+      el("td", {}, o ? [el("span", {class: "dot", style: `background:${COLORS[o.color] || COLORS.GRAY};margin-inline-end:6px`}), o.name] : "—"),
+      el("td", {}, late ? [el("strong", {style: "color:var(--late-ink)"}, "באיחור "), fmtDate(it.due)] : fmtDate(it.due)),
+      el("td", {class: "ltr"}, it.link ? el("a", {href: it.link, target: "_blank", rel: "noopener noreferrer", style: "overflow-wrap:anywhere"}, it.link) : ""),
+      el("td", {class: "num"}, fmtPrice(it.price)));
+  }));
+  if (!items.length) tbody.append(el("tr", {}, el("td", {colspan: COLS.length, class: "empty"}, S.items.length ? "אין משימות שמתאימות לסינון" : "אין משימות עדיין")));
+  root.append(el("table", {}, el("caption", {class: "sr-only"}, "טבלת משימות"), colgroup, thead, tbody));
+  // רשימה למסכים קטנים
+  const ml = el("div", {class: "mlist"});
+  const sortSel = el("select", {"aria-label": "מיון הרשימה", style: "border:1px solid var(--field);border-radius:10px;min-height:var(--tap);padding:0 8px;background:#fff;margin-bottom:8px;width:100%",
+    onchange: e => { const [k, d] = e.target.value.split(":"); S.sort = k ? {key: k, dir: Number(d)} : {key: null, dir: 1}; renderTable(); }},
+    el("option", {value: ""}, "מיון: לפי סדר יצירה"),
+    el("option", {value: "due:1", selected: S.sort.key === "due" && S.sort.dir > 0}, "מיון: תאריך יעד"),
+    el("option", {value: "status:1", selected: S.sort.key === "status"}, "מיון: סטטוס"),
+    el("option", {value: "price:1", selected: S.sort.key === "price"}, "מיון: מחיר"));
+  ml.append(sortSel);
+  if (!items.length) ml.append(el("div", {class: "empty"}, S.items.length ? "אין משימות שמתאימות לסינון" : "אין משימות עדיין"));
+  for (const it of items) {
+    const o = statusById(it.status);
+    ml.append(el("div", {class: "mrow", "data-id": it.id},
+      el("button", {type: "button", class: "t", dir: "auto", "data-role": "open", onclick: ev => openItem(it, null, ev.currentTarget)}, it.title),
+      el("div", {class: "meta"}, o ? el("span", {class: "chip"}, o.name) : null, metaChips(it))));
+  }
+  root.append(ml);
+}
+
+function renderTeam() {
+  const root = $("#teamView"); root.replaceChildren();
+  const meRow = S.team.find(t => t.email === S.me);
+  const isOwner = meRow && meRow.role === "owner";
+
+  // אנשים לשיוך משימות
+  const wp = el("section", {class: "panel", "aria-labelledby": "h-workers"}, el("h2", {id: "h-workers"}, "אנשים בצוות"),
+    el("p", {class: "note"}, "השמות שמופיעים בשדה \"אחראי\". אפשר להוסיף שמות נוספים."));
+  const ul = el("ul", {class: "people"});
+  for (const w of S.workers) {
+    ul.append(el("li", {},
+      el("div", {class: "who"}, w.name, el("small", {}, w.active ? (w.name === S.actor ? "עובד במכשיר הזה" : "פעיל") : "לא פעיל")),
+      el("button", {class: "btn secondary", type: "button", "aria-label": `${w.active ? "השבתת" : "הפעלת"} ${w.name}`, onclick: async ev => {
+        ev.currentTarget.disabled = true;
+        try {
+          const r = check(await S.db.from("workers").update({active: !w.active}).eq("id", w.id).select("id"));
+          if (!r.length) throw new ConflictError("השינוי לא נשמר. רענן ונסה שוב.");
+          await refresh(true);
+        } catch (e) { handleErr(e); ev.target.disabled = false; }
+      }}, w.active ? "השבתה" : "הפעלה")));
+  }
+  wp.append(ul);
+  const nm = el("input", {placeholder: "שם חדש", "aria-label": "שם חדש לשיוך משימות", maxlength: "60", dir: "auto"});
+  const addW = el("button", {class: "btn", type: "button"}, "הוספה");
+  addW.onclick = async () => {
+    const name = nm.value.trim();
+    if (!name) { toast("הזן שם", true); nm.focus(); return; }
+    if (S.workers.some(w => w.name.toLowerCase() === name.toLowerCase())) { toast("השם הזה כבר קיים", true); nm.focus(); return; }
+    addW.disabled = true;
+    try { check(await S.db.from("workers").insert({name})); toast("נוסף"); await refresh(true); }
+    catch (e) { handleErr(e); }
+    finally { addW.disabled = false; }
+  };
+  wp.append(el("div", {class: "row", style: "margin-top:10px"}, nm, addW));
+  root.append(wp);
+
+  // חשבונות כניסה
+  const ROLE = {owner: "בעלים", member: "חבר צוות"};
+  const lp = el("section", {class: "panel", "aria-labelledby": "h-logins"}, el("h2", {id: "h-logins"}, "חשבונות כניסה"));
+  const lu = el("ul", {class: "people"});
+  for (const m of S.team) {
+    lu.append(el("li", {},
+      el("div", {class: "who"}, el("bdi", {dir: "ltr"}, m.email), el("small", {}, [ROLE[m.role] || m.role, m.email === S.me ? "מחובר עכשיו" : null].filter(Boolean).join(" · "))),
+      isOwner && m.role !== "owner" ? el("button", {class: "btn secondary", type: "button", "aria-label": `הסרת ${m.email}`, onclick: async ev => {
+        if (!confirm(`להסיר את ${m.email}? החשבון לא יוכל לראות או לערוך את הנתונים.`)) return;
+        ev.currentTarget.disabled = true;
+        try {
+          const r = check(await S.db.from("team_members").delete().eq("email", m.email).select("email"));
+          if (!r.length) throw new ConflictError("ההסרה לא בוצעה.");
+          toast("הוסר"); await refresh(true);
+        } catch (e) { handleErr(e); ev.target.disabled = false; }
+      }}, "הסרה") : null));
+  }
+  lp.append(lu);
+  if (isOwner && S.team.length < 2) {
+    const email = el("input", {class: "ltr", type: "email", placeholder: "אימייל כניסה נוסף", "aria-label": "אימייל כניסה נוסף", autocomplete: "off", spellcheck: "false"});
+    const addBtn = el("button", {class: "btn", type: "button"}, "הוספת חשבון");
+    addBtn.onclick = async () => {
+      const e = email.value.trim().toLowerCase();
+      if (!isEmail(e)) { toast("הזן אימייל תקין", true); email.focus(); return; }
+      addBtn.disabled = true;
+      try { check(await S.db.from("team_members").insert({email: e, role: "member"})); toast("החשבון נוסף"); await refresh(true); }
+      catch (err) { if (/שני חברים/.test(err.message || "")) toast("אפשר לכל היותר שני חשבונות כניסה", true); else handleErr(err); }
+      finally { addBtn.disabled = false; }
+    };
+    lp.append(el("div", {class: "row", style: "margin-top:10px"}, email, addBtn));
+  }
+  lp.append(el("p", {class: "note"}, "רק חשבונות שברשימה הזו יכולים לקרוא ולערוך את הנתונים. לכל היותר שני חשבונות."));
+  root.append(lp);
+
+  const pw1 = el("input", {type: "password", class: "ltr", autocomplete: "new-password", placeholder: "סיסמה חדשה (לפחות 8 תווים)", "aria-label": "סיסמה חדשה"});
+  const pwBtn = el("button", {class: "btn secondary", type: "button"}, "שינוי סיסמה");
+  pwBtn.onclick = async () => {
+    if (pw1.value.length < 8) { toast("הסיסמה צריכה לכלול לפחות 8 תווים", true); pw1.focus(); return; }
+    pwBtn.disabled = true;
+    try {
+      const {error} = await S.db.auth.updateUser({password: pw1.value}); if (error) throw error;
+      pw1.value = "";
+      if (confirm("הסיסמה עודכנה. לנתק גם את כל שאר המכשירים, כך שיצטרכו להיכנס עם הסיסמה החדשה?")) {
+        await S.db.auth.signOut({scope: "global"}); showOnly("#loginView"); toast("כל המכשירים נותקו. היכנס עם הסיסמה החדשה.");
+      } else toast("הסיסמה עודכנה");
+    }
+    catch (e) { handleErr(e); } finally { pwBtn.disabled = false; }
+  };
+  root.append(el("section", {class: "panel", "aria-labelledby": "h-pw"}, el("h2", {id: "h-pw"}, "סיסמת הכניסה"),
+    el("div", {class: "row"}, pw1, pwBtn),
+    el("p", {class: "note"}, "הסיסמה משותפת לכל מי שנכנס עם החשבון הזה. אחרי שינוי אפשר לנתק את כל המכשירים.")));
+
+  root.append(el("section", {class: "panel", "aria-labelledby": "h-backup"},
+    el("h2", {id: "h-backup"}, "גיבוי"),
+    el("p", {class: "note"}, "הורדת עותק של כל המשימות כקובץ JSON. מומלץ לשמור אותו בתיקייה פרטית."),
+    el("div", {class: "row"}, el("button", {class: "btn secondary", type: "button", onclick: exportJson}, "הורדת גיבוי"))));
+}
+
+function exportJson() {
+  const data = {exportedAt: new Date().toISOString(), source: "supabase", statuses: S.statusOptions, team: S.team, workers: S.workers,
+    tasks: S.items.map(t => ({...t, assigneeNames: t.assignees.map(nameOf)}))};
+  const a = el("a", {href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"})),
+    download: `99plus-backup-${todayISO()}.json`});
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ================== דיאלוג משימה ================== */
+function updateReasonField() { $("#fReasonWrap").classList.toggle("hidden", !($("#fStatus").value === "rejected" || $("#fReason").value)); }
+function formSnapshot() {
+  return JSON.stringify([$("#fReason").value, $("#fTitle").value, $("#fBody").value, $("#fStatus").value, $("#fDue").value, $("#fLink").value, $("#fPrice").value,
+    [...$("#fAssignees").querySelectorAll("input:checked")].map(i => i.value).sort()]);
+}
+function updateLinkOpen() {
+  const v = $("#fLink").value.trim(); const a = $("#fLinkOpen");
+  const ok = /^https?:\/\/\S+$/i.test(v);
+  a.classList.toggle("hidden", !ok); if (ok) a.href = v; else a.removeAttribute("href");
+}
+function openItem(it, presetStatus, trigger) {
+  S.editing = it ? {...it} : null;
+  S.returnFocus = it ? {id: it.id} : null;
+  S.returnEl = trigger || document.activeElement;
+  $("#dlgErr").classList.add("hidden"); $("#dlgErr").textContent = "";
+  $("#dlgTitle").textContent = it ? "עריכת משימה" : "משימה חדשה";
+  $("#fTitle").value = it ? it.title : "";
+  $("#fBody").value = it ? it.body : "";
+  const st = $("#fStatus");
+  st.replaceChildren(el("option", {value: ""}, "ללא סטטוס"), ...S.statusOptions.map(o => el("option", {value: o.id}, o.name)));
+  st.value = it ? (it.status || "") : (presetStatus || ((activeStatuses()[0] || {}).id) || "");
+  $("#fReason").value = it ? it.reason : "";
+  updateReasonField();
+  $("#fDue").value = it && it.due ? it.due : "";
+  $("#fLink").value = it && it.link ? it.link : "";
+  $("#fPrice").value = it && it.price != null ? it.price : "";
+  updateLinkOpen();
+  const box = $("#fAssignees"); box.replaceChildren();
+  const chosen = new Set(it ? it.assignees : []);
+  for (const w of S.workers) {
+    if (!w.active && !chosen.has(w.id)) continue;
+    box.append(el("label", {}, el("input", {type: "checkbox", value: w.id, checked: chosen.has(w.id)}), w.name));
+  }
+  if (!it && S.actor) { const me = S.workers.find(w => w.name === S.actor); const cb = me && box.querySelector(`input[value="${me.id}"]`); if (cb) cb.checked = true; }
+  if (!S.workers.length) box.append(el("span", {class: "hint"}, "אין עדיין אנשים. מוסיפים אותם בלשונית \"שותפים\"."));
+  $("#fMeta").textContent = it ? [`נוצר ${fmtDateTime(it.createdAt)}` + (it.createdBy ? ` על ידי ${it.createdBy}` : ""),
+                                   `עודכן ${fmtDateTime(it.updatedAt)}` + (it.updatedBy ? ` על ידי ${it.updatedBy}` : "")].join(" · ") : "";
+  $("#dlgDelete").classList.toggle("hidden", !it);
+  S.snapshot = formSnapshot();
+  $("#itemDlg").showModal();
+  $("#fTitle").focus();
+}
+function closeDialog(force) {
+  if (!force && !S.saving && formSnapshot() !== S.snapshot && !confirm("יש שינויים שלא נשמרו. לסגור בלי לשמור?")) return false;
+  $("#itemDlg").close();
+  return true;
+}
+$("#itemDlg").addEventListener("cancel", e => { e.preventDefault(); closeDialog(false); });
+$("#itemDlg").addEventListener("close", () => {
+  const target = S.returnFocus && document.querySelector(`[data-id="${CSS.escape(S.returnFocus.id)}"] [data-role="open"]`);
+  if (target) target.focus(); else if (S.returnEl && document.contains(S.returnEl)) S.returnEl.focus(); else $("#addBtn").focus();
+});
+$("#dlgClose").onclick = () => closeDialog(false);
+$("#fLink").addEventListener("input", updateLinkOpen);
+$("#fStatus").addEventListener("change", updateReasonField);
+$("#itemForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (S.saving) return; // מונע שמירה כפולה (לחיצה כפולה או Enter)
+  $("#dlgErr").classList.add("hidden");
+  const title = $("#fTitle").value.trim();
+  if (!title) { handleErr(new ConflictError("חסרה כותרת."), "dialog"); $("#fTitle").focus(); return; }
+  const link = $("#fLink").value.trim();
+  if (link && !/^https?:\/\/\S+$/i.test(link)) { handleErr(new ConflictError("הקישור צריך להתחיל ב־http:// או https://"), "dialog"); $("#fLink").focus(); return; }
+  const price = $("#fPrice").value;
+  if (price !== "" && (!(Number(price) >= 0) || Number(price) > 9999999999)) { handleErr(new ConflictError("המחיר צריך להיות מספר חיובי."), "dialog"); $("#fPrice").focus(); return; }
+  const data = {
+    title, body: $("#fBody").value, reason: $("#fReason").value.trim(), status: $("#fStatus").value, due: $("#fDue").value, link, price,
+    assignees: [...$("#fAssignees").querySelectorAll("input:checked")].map(i => i.value)
+  };
+  const wasNew = !S.editing;
+  const btn = $("#dlgSave"); S.saving = true; btn.disabled = true; btn.textContent = "שומר…";
+  try {
+    const id = await saveItem(data);
+    S.returnFocus = {id};
+    S.saving = false;
+    closeDialog(true);
+    toast(wasNew ? "המשימה נוספה" : "השינויים נשמרו");
+    await refresh(true);
+    focusItem(id, "open");
+  } catch (err) {
+    handleErr(err, "dialog");
+    if (err instanceof ConflictError && S.editing) {
+      // טען את הנתונים העדכניים בלי לאבד את מה שהמשתמש הקליד
+      try { await loadAll(); const fresh = S.items.find(i => i.id === S.editing.id); if (fresh) { S.editing.updatedAt = fresh.updatedAt; S.editing.assignees = fresh.assignees; } render(); } catch (_) {}
+    }
+  } finally { S.saving = false; btn.disabled = false; btn.textContent = "שמירה"; }
+});
+$("#dlgDelete").onclick = async () => {
+  const it = S.editing; if (!it || S.saving) return;
+  if (!confirm(`למחוק את "${it.title}"? אי אפשר לבטל את הפעולה.`)) return;
+  S.saving = true; $("#dlgDelete").disabled = true;
+  try { await deleteItem(it); S.returnFocus = null; closeDialog(true); toast("נמחק"); await refresh(true); }
+  catch (e) { handleErr(e, "dialog"); }
+  finally { S.saving = false; $("#dlgDelete").disabled = false; }
+};
+
+/* ================== כניסה, רענון, ניווט ================== */
+function showOnly(id) {
+  for (const v of ["#loginView", "#appView", "#loadingView", "#loadFailView"]) $(v).classList.toggle("hidden", v !== id);
+  const inApp = id === "#appView";
+  $("#refreshBtn").classList.toggle("hidden", !inApp);
+  $("#logoutBtn").classList.toggle("hidden", !(inApp || id === "#loadFailView"));
+  $("#tabsNav").classList.toggle("hidden", !inApp);
+}
+async function refresh(quiet) {
+  const inApp = !$("#appView").classList.contains("hidden");
+  if (!quiet && !inApp) showOnly("#loadingView");
+  let ok = false, lastErr = null;
+  for (let attempt = 0; attempt < 2 && !ok; attempt++) {
+    try { const fresh = await loadAll(); ok = true; if (!fresh) return; }
+    catch (e) { lastErr = e; if (!/Failed to fetch|NetworkError|Load failed|503/i.test((e && e.message) || "")) break; await new Promise(r => setTimeout(r, 600)); }
+  }
+  if (!ok) {
+    const m = handleErr(lastErr);
+    if (/פג תוקף/.test(m)) return;
+    if (inApp) { $("#loadFailText").textContent = "לא ניתן לרענן את הנתונים כרגע. מה שמוצג עשוי להיות לא עדכני."; showOnly("#loadFailView"); }
+    else { $("#loadFailText").textContent = "לא ניתן לטעון את הנתונים כרגע."; showOnly("#loadFailView"); }
+    return;
+  }
+  if (!S.team.some(t => t.email === S.me)) {
+    const note = $("#notMemberNote");
+    note.textContent = `החשבון ${S.me} לא מורשה לגשת לנתונים. אם אתה חלק מהצוות, בקש מהבעלים להוסיף את האימייל הזה.`;
+    note.classList.remove("hidden");
+    await S.db.auth.signOut();
+    showOnly("#loginView");
+    return;
+  }
+  $("#notMemberNote").classList.add("hidden");
+  showOnly("#appView"); render();
+}
+async function logout(silent) {
+  try { await S.db.auth.signOut(); } catch (_) {}
+  S.session = null; S.me = null; S.items = []; S.team = [];
+  showOnly("#loginView");
+  if (!silent) toast("התנתקת");
+}
+function loginError(msg) { const p = $("#loginErr"); p.textContent = msg; p.classList.toggle("hidden", !msg);
+  for (const i of ["#emailInput", "#passwordInput"]) $(i).setAttribute("aria-invalid", msg ? "true" : "false"); }
+
+$("#pwForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("#emailInput").value.trim().toLowerCase();
+  const password = $("#passwordInput").value;
+  if (!isEmail(email) || !password) { loginError("הזן אימייל וסיסמה."); return; }
+  loginError("");
+  $("#pwLoginBtn").disabled = true;
+  try {
+    const {error} = await S.db.auth.signInWithPassword({email, password});
+    if (error) throw error;
+    $("#passwordInput").value = "";
+  } catch (err) {
+    const m = err.message || "";
+    loginError(/invalid login|invalid_credentials/i.test(m) ? "האימייל או הסיסמה שגויים." :
+               /not confirmed/i.test(m) ? "החשבון עדיין לא אומת. צריך לאשר אותו פעם אחת." :
+               /Failed to fetch|NetworkError/i.test(m) ? "אין חיבור לשרת כרגע. נסה שוב." : "הכניסה נכשלה. נסה שוב.");
+    $("#passwordInput").focus();
+  } finally { $("#pwLoginBtn").disabled = false; }
+});
+$("#sendCodeBtn").onclick = async () => {
+  const email = $("#emailInput").value.trim().toLowerCase();
+  if (!isEmail(email)) { loginError("הזן אימייל תקין."); $("#emailInput").focus(); return; }
+  loginError("");
+  $("#sendCodeBtn").disabled = true;
+  try {
+    check(await S.db.auth.signInWithOtp({email, options: {shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname}}));
+    $("#codeStep").classList.remove("hidden");
+    toast("נשלח מייל עם קישור כניסה. בדוק את תיבת הדואר.");
+  } catch (err) { loginError(/rate limit/i.test(err.message || "") ? "נשלחו יותר מדי מיילים בשעה האחרונה. היכנס עם סיסמה או נסה מאוחר יותר." : "לא ניתן לשלוח קישור לכתובת הזו."); }
+  finally { $("#sendCodeBtn").disabled = false; }
+};
+$("#verifyBtn").onclick = async () => {
+  const email = $("#emailInput").value.trim().toLowerCase();
+  const token = $("#codeInput").value.trim();
+  if (!token) { loginError("הזן את הקוד מהמייל."); return; }
+  $("#verifyBtn").disabled = true;
+  try { check(await S.db.auth.verifyOtp({email, token, type: "email"})); loginError(""); }
+  catch (e) { loginError("הקוד שגוי או שפג תוקפו. נסה לשלוח קוד חדש."); }
+  finally { $("#verifyBtn").disabled = false; }
+};
+$("#codeInput").addEventListener("keydown", e => { if (e.key === "Enter") $("#verifyBtn").click(); });
+$("#logoutBtn").onclick = () => { if (confirm("להתנתק מהמכשיר הזה?")) logout(); };
+$("#refreshBtn").onclick = async () => { const b = $("#refreshBtn"); b.disabled = true; b.textContent = "מרענן…"; await refresh(true); b.disabled = false; b.textContent = "רענון"; if (!$("#appView").classList.contains("hidden")) toast("עודכן"); };
+$("#retryBtn").onclick = () => refresh(false);
+$("#addBtn").onclick = ev => openItem(null, null, ev.currentTarget);
+$("#search").addEventListener("input", e => { S.search = e.target.value; render(); });
+$("#assigneeFilter").addEventListener("change", e => { S.assignee = e.target.value; render(); });
+$("#actorSel").onchange = e => setActor(e.target.value);
+window.addEventListener("resize", () => { if (S.tab === "board" && !$("#appView").classList.contains("hidden")) { const p = isPhone(); if (p !== $("#boardView").classList.contains("single")) renderBoard(); } });
+try { S.actor = localStorage.getItem(ACTOR_KEY); const t = sessionStorage.getItem("99plus.tab"); if (["queue", "board", "table", "team"].includes(t)) S.tab = t; } catch (_) {}
+const TABS = [...document.querySelectorAll(".tabs [role=tab]")];
+for (const b of TABS) {
+  b.onclick = () => { S.tab = b.dataset.tab; try { sessionStorage.setItem("99plus.tab", S.tab); } catch (_) {} render(); };
+  b.addEventListener("keydown", e => {
+    const i = TABS.indexOf(b); let j = null;
+    if (e.key === "ArrowLeft") j = (i + 1) % TABS.length;          // RTL: שמאלה = הבא
+    if (e.key === "ArrowRight") j = (i - 1 + TABS.length) % TABS.length;
+    if (e.key === "Home") j = 0; if (e.key === "End") j = TABS.length - 1;
+    if (j !== null) { e.preventDefault(); S.tab = TABS[j].dataset.tab; try { sessionStorage.setItem("99plus.tab", S.tab); } catch (_) {} render(); TABS[j].focus(); }
+  });
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.session && !$("#itemDlg").open) refresh(true); });
+
+(function start() {
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get("error")) {
+    setTimeout(() => loginError(hp.get("error_code") === "otp_expired" ? "קישור הכניסה כבר נוצל או שפג תוקפו. היכנס עם סיסמה או שלח קישור חדש." : "הכניסה נכשלה. נסה שוב."), 300);
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  if (!CFG.supabaseUrl || !CFG.supabaseAnonKey || !window.supabase) {
+    showOnly("#loginView");
+    loginError("האפליקציה לא מחוברת לשרת כרגע (לא נטענו ההגדרות או הספרייה). רענן את הדף.");
+    $("#pwLoginBtn").disabled = true; $("#sendCodeBtn").disabled = true;
+    return;
+  }
+  S.db = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {
+    auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit"}
+  });
+  let booted = false;
+  S.db.auth.onAuthStateChange((event, session) => {
+    S.session = session;
+    S.me = session && session.user && session.user.email ? session.user.email.toLowerCase() : null;
+    if (session && (!booted || event === "SIGNED_IN")) {
+      const first = !booted; booted = true;
+      if (first || $("#appView").classList.contains("hidden")) setTimeout(() => refresh(!first), 0);
+    }
+    if (!session) { booted = true; showOnly("#loginView"); }
+  });
+})();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>99Plus — ניהול עבודה</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --field:#94a3b8;
+    --accent:#2563eb; --accent-ink:#fff; --danger:#dc2626; --ok:#15803d; --late-bg:#fee2e2; --late-ink:#991b1b;
+    --radius:12px; --shadow:0 1px 2px rgba(15,23,42,.06),0 2px 8px rgba(15,23,42,.06);
+    --tap:44px;
+  }
+  @media (min-width:900px){ :root{ --tap:38px; } }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Rubik,Arial,sans-serif;font-size:16px;line-height:1.45}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:var(--accent)}
+  .hidden{display:none!important}
+  .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  :focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+
+  /* Top bar: header + tabs share one sticky container, so they never overlap */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--bg)}
+  header{background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:flex;align-items:center;gap:8px}
+  header h1{font-size:17px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .icon-btn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:0 12px;min-height:var(--tap);min-width:var(--tap);cursor:pointer}
+  .tabs{padding:8px 12px 6px}
+  .tablist{display:flex;gap:6px}
+  .tabs [role=tab]{flex:1;border:1px solid var(--field);background:var(--card);border-radius:10px;min-height:var(--tap);padding:6px;cursor:pointer;font-weight:600}
+  .tabs [role=tab][aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px;align-items:center}
+  .toolbar input[type=search]{flex:1 1 160px;min-width:0;border:1px solid var(--field);border-radius:10px;padding:0 12px;min-height:var(--tap);background:var(--card)}
+  .toolbar select{border:1px solid var(--field);border-radius:10px;padding:0 8px;min-height:var(--tap);background:var(--card);max-width:46%}
+  .btn{border:0;border-radius:10px;padding:0 14px;min-height:var(--tap);font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink);white-space:nowrap}
+  .btn.secondary{background:var(--card);color:var(--ink);border:1px solid var(--field)}
+  .btn.danger{background:var(--danger)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .linkbtn{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:var(--tap);padding:0 4px}
+
+  .rule{margin:0 12px 6px;font-size:14px;color:var(--muted);background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px}
+  .rule summary{cursor:pointer;padding:8px 10px;min-height:var(--tap);display:flex;align-items:center;font-weight:600;color:#3730a3}
+  .rule p{margin:0;padding:0 10px 8px}
+  .actor-warn{margin:0 12px 6px;font-size:14px;background:#fffbeb;border:1px solid #f59e0b;color:#78350f;border-radius:10px;padding:8px 10px}
+
+  main{padding:0 0 calc(env(safe-area-inset-bottom) + 24px)}
+
   /* status jump bar (phones/tablets) */
   .jumpbar{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 8px}
   .jumpbar button{flex:0 0 auto;border:1px solid var(--field);background:var(--card);border-radius:999px;padding:0 12px;min-height:var(--tap);cursor:pointer;display:flex;align-items:center;gap:6px;font-size:14px}
